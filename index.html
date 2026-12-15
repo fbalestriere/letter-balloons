@@ -62,6 +62,16 @@ h1 span:nth-child(1){color:var(--berry)}
 .shelf>*{margin:3px}
 .shelf small{font-size:17px;color:var(--ink-soft)}
 #hello{font-size:28px;font-weight:600;margin:0}
+.chips{display:flex;flex-wrap:wrap;justify-content:center}
+.chip{padding:10px 20px;margin:4px;border-radius:999px;background:var(--cloud);font-size:20px;font-weight:600;box-shadow:0 3px 0 rgba(29,47,94,.15)}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff}
+#grown .chips{justify-content:flex-start;margin-bottom:8px}
+#grown .chip{background:#e8eef7;box-shadow:none}
+#grown .chip[aria-pressed="true"]{background:var(--ink)}
+.animal{position:absolute;left:50%;bottom:6px;font-size:120px;line-height:1;transform:translateX(-50%)}
+.animal.chomp{animation:chomp .4s}
+@keyframes chomp{50%{transform:translateX(-50%) scale(1.3) rotate(-6deg)}}
+.floater.fed{transition:transform .6s ease-in,opacity .6s ease-in;opacity:0}
 .name-row{display:flex;flex-wrap:wrap;align-items:center}
 .name-row input{font:400 20px/1.2 var(--letters);padding:9px 12px;border-radius:12px;border:2px solid #cfd8e8;margin:0 8px 8px 0;width:220px;max-width:100%;color:var(--ink);background:#fff}
 .plain{padding:10px 16px;margin:0 8px 8px 0;border-radius:12px;background:var(--sun);font-size:17px}
@@ -165,7 +175,7 @@ h1 span:nth-child(1){color:var(--berry)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
 .danger{margin:0 8px 8px 0;padding:10px 16px;border-radius:12px;background:#fde3e4;color:#9a1c22;font-size:17px}
 table{border-collapse:collapse;width:100%;font:400 15px/1.3 var(--letters)}
-th,td{padding:5px 6px;text-align:left;border-bottom:1px solid #e8eef7}
+th,td{padding:5px 3px;text-align:left;border-bottom:1px solid #e8eef7}
 th{font-weight:700}
 td:first-child{font:700 22px/1 var(--letters)}
 .pips i{display:inline-block;width:11px;height:7px;border-radius:3px;background:#cfd8e8;margin-right:3px}
@@ -175,7 +185,7 @@ td:first-child{font:700 22px/1 var(--letters)}
 .sum b{font-size:22px;display:block}
 
 @media (prefers-reduced-motion:reduce){
-  .balloon,.slot.new,.count.tick{animation:none}
+  .balloon,.slot.new,.count.tick,.animal.chomp{animation:none}
   .balloon.pop{animation:none;opacity:0}
   .balloon.wrong{animation:none}
   .bit{display:none}
@@ -187,6 +197,7 @@ td:first-child{font:700 22px/1 var(--letters)}
 <main class="screen on" id="home">
   <h1><span>Letter</span> <span>balloons</span></h1>
   <p id="hello" hidden></p>
+  <div class="chips" id="who" hidden></div>
   <div class="big-row">
     <button class="big" id="goLearn"><span class="pic" aria-hidden="true">👋</span>Meet the letters</button>
     <button class="big play" id="goPlay"><span class="pic" aria-hidden="true">🎈</span>Pop balloons</button>
@@ -226,20 +237,23 @@ td:first-child{font:700 22px/1 var(--letters)}
   </div>
   <section class="panel">
     <h3>How it works</h3>
-    <p>All 26 letters are in the game. For every letter, the game tracks four skills on their own: finding the capital letter, finding the small letter, picking the picture that starts with the letter, and hearing a word and finding its first letter.</p>
-    <p>The first time a letter comes up, the game simply asks for it. If she knows it, the letter jumps ahead and the game moves on to new letters and harder skills. If she misses, that exact question comes back two or three questions later with a clue, and keeps returning until she has it.</p>
+    <p>All 26 letters are in the game. For every letter, the game tracks six skills on their own: finding the capital, finding the small letter, matching a capital to its small partner, picking the picture that starts with the letter, hearing a word and finding its first letter, and finding the letter inside a short word.</p>
+    <p>The first time a letter comes up, the game simply asks for it. If she knows it, the letter jumps ahead: two right answers in a row are enough for the game to treat it as known and move on. If she misses, that exact question comes back two or three questions later with a clue, and keeps returning until she has it.</p>
     <p>Skills she is strong at are asked much less often. Skills she finds hard are asked more. Questions start with three balloons and grow to four and five, with look-alike letters added last. After two misses in a row she gets an easy one.</p>
-    <p>Two right answers in a row are enough for the game to treat a letter as known and move on. Five stars open a sticker round: balloons drift slowly around the screen, and she pops every one that shows a certain letter while a number counts down from somewhere between 4 and 8. Finishing it wins the sticker.</p>
-    <p>The game no longer says letter sounds on their own, because a computer voice gets many of them wrong. Sounds are taught through several simple words per letter. Please say the sound yourself as she plays, short and crisp: "sss", not "suh".</p>
+    <p>Five stars open a sticker round. Three kinds take turns: balloons that drift around, balloons that float up to be caught, and balloons to feed to the animal she is about to win. In each, she finds every balloon with a certain letter while a number counts down.</p>
+    <p>The game does not say letter sounds on their own, because a computer voice gets many of them wrong. Sounds are taught through several simple words per letter. Please say the sound yourself as she plays, short and crisp: "sss", not "suh".</p>
   </section>
   <section class="panel">
-    <h3>Your child's name</h3>
-    <p>The game greets and praises her by name. The name stays on this device only.</p>
+    <h3>Players</h3>
+    <p>Each player has their own name, progress and stickers. Tap a player to switch. The names stay on this device only.</p>
+    <div class="chips" id="whoGrown"></div>
     <div class="name-row">
-      <input id="nameInput" type="text" maxlength="20" autocomplete="off" autocapitalize="words" aria-label="Your child's name">
+      <input id="nameInput" type="text" maxlength="20" autocomplete="off" autocapitalize="words" aria-label="This player's name">
       <button class="plain" id="nameSave">Save name</button>
     </div>
     <p id="nameStatus"></p>
+    <button class="plain" id="addPlayer">Add another player</button>
+    <button class="danger" id="removePlayer">Remove this player</button>
   </section>
   <section class="panel">
     <h3>Progress so far</h3>
@@ -257,7 +271,7 @@ td:first-child{font:700 22px/1 var(--letters)}
   </section>
   <section class="panel">
     <h3>Reset progress</h3>
-    <p>Resetting letter progress makes the game learn her level again from the beginning. Her stickers stay unless you erase everything.</p>
+    <p>These apply to the player chosen above. Resetting letter progress makes the game learn her level again from the beginning. Her stickers stay unless you erase everything.</p>
     <button class="danger" id="resetLetters">Reset letter progress, keep stickers</button>
     <button class="danger" id="reset">Erase everything</button>
   </section>
@@ -309,18 +323,41 @@ var LOOK_U={b:"prd",c:"go",d:"ob",e:"f",f:"ep",g:"c",i:"lt",m:"wn",n:"mz",o:"qdc
 var COLORS=["#e5484d","#2f7de1","#23995a","#8a4fd3","#e36f0f","#d6409f"];
 var STICKERS=["🦊","🐼","🦄","🐸","🐙","🦋","🐝","🦖","🐳","🐵","🐢","🦁","🐧","🦉","🐨","🐞","🦒","🐬","🐠","🐰"];
 var KEY="letter-balloons-v1";
-var SKILLS=["U","L","P","W"];
+var SKILLS=["U","L","M","P","W","F"];
+/* short words that hold each letter exactly once, for finding a letter inside a word */
+var FWORDS={};
+ALL.forEach(function(l){ FWORDS[l]=[]; });
+ALL.forEach(function(l){ W[l].forEach(function(w){
+  var word=w[0]; if(word.length>5||/[^a-z]/.test(word)) return;
+  ALL.forEach(function(x){ if(word.split(x).length===2) FWORDS[x].push(w); });
+}); });
 
-/* ---------- saved state ---------- */
-var S={stars:0,caseMode:"auto",it:{},mix:{},name:""};
+/* ---------- saved state: one record per player ---------- */
+var PKEY="letter-balloons-players";
+var players={cur:"p1",list:[{id:"p1",name:""}]};
 try{
-  var raw=JSON.parse(localStorage.getItem(KEY)||"null");
-  if(raw&&typeof raw==="object"){ for(var k in S){ if(raw[k]!==undefined) S[k]=raw[k]; } }
+  var pr=JSON.parse(localStorage.getItem(PKEY)||"null");
+  if(pr&&pr.list&&pr.list.length){ players=pr; }
 }catch(e){}
-if(!S.it||typeof S.it!=="object") S.it={};
-if(!S.mix||typeof S.mix!=="object") S.mix={};
-if(["auto","upper","lower"].indexOf(S.caseMode)<0) S.caseMode="auto";
-function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function dataKey(id){ return id==="p1"?KEY:KEY+"-"+id; }
+function blank(){ return {stars:0,caseMode:"auto",it:{},mix:{},name:""}; }
+var S=blank();
+function loadPlayer(id){
+  S=blank();
+  try{
+    var raw=JSON.parse(localStorage.getItem(dataKey(id))||"null");
+    if(raw&&typeof raw==="object"){ for(var k in raw){ S[k]=raw[k]; } }
+  }catch(e){}
+  if(!S.it||typeof S.it!=="object") S.it={};
+  if(!S.mix||typeof S.mix!=="object") S.mix={};
+  if(typeof S.stars!=="number") S.stars=0;
+  if(["auto","upper","lower"].indexOf(S.caseMode)<0) S.caseMode="auto";
+  for(var key in S.it){ if(S.it[key].due) S.it[key].due=1; }   /* anything she missed last time comes back first */
+}
+if(!players.list.some(function(x){ return x.id===players.cur; })) players.cur=players.list[0].id;
+loadPlayer(players.cur);
+function save(){ try{ localStorage.setItem(dataKey(players.cur),JSON.stringify(S)); }catch(e){} }
+function savePlayers(){ try{ localStorage.setItem(PKEY,JSON.stringify(players)); }catch(e){} }
 /* one record per letter and skill: s = strength 0 to 4, n = times asked, due = question number it must return at */
 function item(l,k){ return S.it[l+k]||(S.it[l+k]={s:0,n:0,due:0}); }
 function peek(l,k){ return S.it[l+k]||{s:0,n:0,due:0}; }
@@ -509,10 +546,15 @@ var WEIGHT=[5,4,3,1.6,0.35];
 var round=null, lastLetter=null, roundNo=0, missRun=0, lastWord={}, lastFresh=-9;
 
 function eligible(l,k){
-  var pk=primary(), ps=peek(l,pk);
+  var pk=primary(), ps=peek(l,pk), auto=S.caseMode==="auto";
   if(k===pk) return true;
-  if(k==="L") return S.caseMode==="auto"&&peek(l,"U").s>=3;
   if(k==="U") return false;
+  if(k==="L") return auto&&peek(l,"U").s>=3;
+  if(k==="M") return auto&&ps.n>0&&ps.s>=2;
+  if(k==="F"){
+    if(!FWORDS[l].length) return false;
+    return S.caseMode==="upper" ? (ps.n>0&&ps.s>=3) : (peek(l,"L").n>0&&peek(l,"L").s>=2);
+  }
   if(l==="x") return false;
   if(k==="P") return ps.n>0&&ps.s>=2;
   if(k==="W") return ps.n>0&&ps.s>=2&&peek(l,"P").s>=2;
@@ -568,9 +610,9 @@ function wordFor(l,avoidLetter){
   return pick(fresh.length?fresh:list);
 }
 function sameSound(a,b){ var g="ckq"; return a===b||(g.indexOf(a)>=0&&g.indexOf(b)>=0); }
-function pickOthers(t,k,count,s){
+function pickOthers(t,k,count,s,lower){
   var out=[], byWord=(k==="P"||k==="W");
-  var look=((k==="L"||S.caseMode==="lower"?LOOK_L:LOOK_U)[t]||"").split("");
+  var look=((lower?LOOK_L:LOOK_U)[t]||"").split("");
   var mixed=Object.keys(S.mix[t]||{});
   function ok(l){ return l!==t&&out.indexOf(l)<0&&!(byWord&&sameSound(l,t))&&!(k==="P"&&(l==="x"||!wordFor(l,t))); }
   function take(list){ list.forEach(function(l){ if(out.length<count&&ok(l)) out.push(l); }); }
@@ -591,14 +633,21 @@ function newRound(){
   lastLetter=t;
   var probe=it.n===0, s=q.easy?Math.min(it.s,1):it.s;
   var count=s<=1?3:s===2?4:5;
-  var lower = k==="L" || (k==="W"&&(S.caseMode==="lower"||(S.caseMode==="auto"&&peek(t,"L").s>=2&&Math.random()<.5)));
-  var word=wordFor(t)||W[t][0];
+  var rev = k==="M"&&it.s>=2&&Math.random()<.5;        /* matching the other way round: small shown, find the capital */
+  var lower = k==="L" || (k==="M"&&!rev) || (k==="F"&&S.caseMode!=="upper")
+           || (k==="W"&&(S.caseMode==="lower"||(S.caseMode==="auto"&&peek(t,"L").s>=2&&Math.random()<.5)));
+  var word=wordFor(t)||W[t][0], cells=null;
+  if(k==="F"){
+    var fw=FWORDS[t].filter(function(w){ return w[0]!==lastWord[t]; });
+    word=pick(fw.length?fw:FWORDS[t]);
+    cells=word[0].split("");
+  }
   lastWord[t]=word[0];
-  var others=pickOthers(t,k,count-1,s), words={};
+  var others=k==="F"?[]:pickOthers(t,k,count-1,s,lower), words={};
   words[t]=word;
   if(k==="P") others.forEach(function(c){ words[c]=wordFor(c,t); });
-  round={t:t,k:k,s:s,probe:probe,lower:lower,word:word,words:words,missed:false,done:false,
-         clue:(!probe&&it.s===0&&(k==="U"||k==="L")),choices:shuffle([t].concat(others))};
+  round={t:t,k:k,s:s,probe:probe,lower:lower,rev:rev,word:word,words:words,missed:false,done:false,
+         clue:(!probe&&it.s===0&&(k==="U"||k==="L")),choices:cells||shuffle([t].concat(others))};
   save();
   drawRound(); ask();
   var N=t.toUpperCase();
@@ -610,6 +659,8 @@ function promptParts(){
   if(round.hunt) return ["Pop all the "+N+" balloons."];
   if(round.k==="U") return round.clue ? ["This is the letter "+N+".","Find the letter "+N+"."] : ["Find the letter "+N+"."];
   if(round.k==="L") return round.clue ? ["This is the small letter "+N+".","Find the small letter "+N+"."] : ["Find the small letter "+N+"."];
+  if(round.k==="M") return [round.rev?"Find the capital letter that matches.":"Find the small letter that matches."];
+  if(round.k==="F") return [word+".","Find the letter "+N+"."];
   if(round.k==="W") return [word+".","Which letter does "+word+" start with?"];
   return ["Which picture starts with the letter "+N+"?"];
 }
@@ -639,10 +690,12 @@ function drawRound(){
   $("hint").hidden=true; $("count").hidden=true;
   var k=round.k, t=round.t;
   if(k==="P") setHint(show1(t,S.caseMode==="lower"));
-  else if(k==="W") setHint(round.word[1]);
+  else if(k==="W"||k==="F") setHint(round.word[1]);
+  else if(k==="M") setHint(show1(t,!round.lower));
   else if(round.clue) setHint(show1(t,round.lower));
   $("promptText").textContent=promptParts().join(" ");
-  var f=$("field"); f.textContent=""; f.className="field"+(round.choices.length===4?" four":round.choices.length>=5?" five":"");
+  var f=$("field"); f.textContent=""; f.removeAttribute("style");
+  f.className="field"+(round.choices.length===4?" four":round.choices.length>=5?" five":"");
   var cols=shuffle(COLORS.slice());
   round.choices.forEach(function(c,i){
     var isPic=k==="P";
@@ -654,6 +707,7 @@ function drawRound(){
 function choose(c,btn){
   if(!round||round.done||round.hunt) return;
   var t=round.t, k=round.k, N=t.toUpperCase(), it=item(t,k), word=round.word[0];
+  var byShape=(k==="U"||k==="L"||k==="M"||k==="F");
   if(c===t){
     round.done=true;
     btn.classList.add("pop"); confetti(btn); sfxPop();
@@ -664,9 +718,10 @@ function choose(c,btn){
     it.n++;
     S.stars++; save(); drawStars();
     if(k==="U"||k==="L") setHint(show1(t,round.lower));
+    if(k==="M") setHint(t.toUpperCase()+" "+t);
     var praise=praiseLine();
     var lines = (k==="P"||k==="W") ? [praise,word+" starts with "+N+"."]
-              : t==="x" ? [praise,"That is X."] : [praise,"That is "+N+".",N+" is for "+word+"."];
+              : (t==="x"||k==="M"||k==="F") ? [praise,"That is "+N+"."] : [praise,"That is "+N+".",N+" is for "+word+"."];
     say(lines,function(){ newRound(); });
   }else{
     if(!round.missed){
@@ -675,11 +730,11 @@ function choose(c,btn){
       it.due=roundNo+2+Math.floor(Math.random()*2);
     }
     round.missed=true;
-    if(k!=="P"){ var m=S.mix[t]||(S.mix[t]={}); m[c]=(m[c]||0)+1; }
+    if(k==="U"||k==="L"||k==="M"){ var m=S.mix[t]||(S.mix[t]={}); m[c]=(m[c]||0)+1; }
     save();
     btn.classList.add("wrong"); btn.disabled=true; sfxMiss();
     if(k==="U"||k==="L") setHint(show1(t,round.lower));
-    var tell = k==="P" ? round.words[c][0]+" starts with "+c.toUpperCase()+"." : "That is "+c.toUpperCase()+".";
+    var tell = byShape ? "That is "+c.toUpperCase()+"." : k==="P" ? round.words[c][0]+" starts with "+c.toUpperCase()+"." : "That is "+c.toUpperCase()+".";
     var again=promptParts();
     say([tell,"Try again."].concat(again));
     $("promptText").textContent=tell+" Try again. "+again.join(" ");
@@ -687,7 +742,9 @@ function choose(c,btn){
 }
 $("again").addEventListener("click",function(){ if(round&&!round.done) ask(); });
 
-/* ---------- sticker round: balloons drift about; pop every one that shows the letter ---------- */
+/* ---------- sticker rounds: find every balloon that shows one letter ----------
+   Three kinds take turns: drift (balloons wander), rise (balloons float up past her),
+   feed (she gives the balloons to the animal she is about to win). */
 function startHunt(){
   var pk=primary();
   var known=ALL.filter(function(l){ var p=peek(l,pk); return p.n>0&&p.s>=1; });
@@ -697,43 +754,87 @@ function startHunt(){
   function face(l){ return both?(Math.random()<.5?l:l.toUpperCase()):show1(l,pk==="L"); }
   var look=((pk==="L"?LOOK_L:LOOK_U)[t]||"");
   var pool=shuffle(ALL.filter(function(l){ return l!==t&&(peek(t,pk).s>=3||look.indexOf(l)<0); })).slice(0,6);
-  var need=4+Math.floor(Math.random()*5);                 /* 4 to 8 to find */
-  var extra=Math.min(16-need,7+Math.floor(Math.random()*3));
+  var mode=["drift","rise","feed"][stickers()%3];
+  if(mode==="rise"&&(calm||!window.requestAnimationFrame)) mode="drift";
+  var need = mode==="feed" ? 4+Math.floor(Math.random()*3) : 4+Math.floor(Math.random()*5);   /* 4 to 8 to find */
+  var me=round={hunt:true,mode:mode,t:t,k:pk,left:need,done:false,word:W[t][0]};
+  var intro={drift:"Sticker time!",rise:"Up, up and away!",feed:"Feeding time!"}[mode];
+  drawStars();
+  setHint(both?t.toUpperCase()+" "+t:show1(t,pk==="L"));
+  var cnt=$("count"); cnt.textContent=String(need); cnt.hidden=false;
+  $("promptText").textContent=intro+" Pop all the "+t.toUpperCase()+" balloons.";
+  var f=$("field"); f.textContent=""; f.removeAttribute("style"); f.className="field hunt";
+  var Wd=f.clientWidth||600, Hd=f.clientHeight||500, objs=[], bs, fw, fh;
+  function size(px){ bs=px; fw=bs; fh=bs*1.18+38; f.style.setProperty("--bsize",bs+"px"); }
+  function place(o){ o.el.style.transform="translate("+o.x.toFixed(1)+"px,"+o.y.toFixed(1)+"px)"; }
+  function make(c,i,x,y){
+    var wrap=document.createElement("div"); wrap.className="floater"; f.appendChild(wrap);
+    var b=addBalloon(wrap,c,face(c),false,COLORS[(i*5+Math.floor(i/4))%COLORS.length]);
+    b.setAttribute("aria-label","letter "+c.toUpperCase());
+    var o={el:wrap,alive:true,x:x,y:y,vx:0,vy:0};
+    place(o); objs.push(o);
+    b.addEventListener("click",function(){ huntTap(c,b,o); });
+    return o;
+  }
+  function running(){ return round===me&&$("play").classList.contains("on"); }
+  say([intro,"Pop all the "+t.toUpperCase()+" balloons."]);
+  warm(["One more!","Yes!","You got it!"]);
+
+  if(mode==="rise"){
+    /* balloons keep floating up from the bottom until she has caught enough */
+    size(Math.max(56,Math.min(118,Wd/5.6)));
+    var lanes=Math.max(3,Math.floor(Wd/(fw*1.2))), recent=[], sinceT=1, made=0, clock=0.9, lastTs=0;
+    me.fx=function(){};
+    (function step(ts){
+      if(!running()) return;
+      var dt=lastTs?Math.min(0.05,(ts-lastTs)/1000):0; lastTs=ts;
+      clock+=dt;
+      if(clock>=1.05&&!me.done){
+        clock=0;
+        var lane; do{ lane=Math.floor(Math.random()*lanes); }while(recent.indexOf(lane)>=0);
+        recent.push(lane); if(recent.length>Math.min(2,lanes-1)) recent.shift();
+        var isT=sinceT>=2||Math.random()<.4; sinceT=isT?0:sinceT+1;
+        var o=make(isT?t:pool[made%pool.length],made++,(lane+.5)*Wd/lanes-fw/2,Hd);
+        o.vy=-(34+Math.random()*14);
+      }
+      for(var i=objs.length-1;i>=0;i--){
+        var a=objs[i]; a.y+=a.vy*dt; place(a);
+        if(a.y<-fh-10){ if(a.el.parentNode) f.removeChild(a.el); objs.splice(i,1); }
+      }
+      requestAnimationFrame(step);
+    })(0);
+    return;
+  }
+
+  var extra = mode==="feed" ? Math.min(12-need,6) : Math.min(16-need,7+Math.floor(Math.random()*3));
   var cells=[], i;
   for(i=0;i<need;i++) cells.push(t);
   for(i=0;i<extra;i++) cells.push(pool[i%pool.length]);
   shuffle(cells);
-  var me=round={hunt:true,t:t,k:pk,left:need,done:false,word:W[t][0]};
-  drawStars();
-  setHint(both?t.toUpperCase()+" "+t:show1(t,pk==="L"));
-  var cnt=$("count"); cnt.textContent=String(need); cnt.hidden=false;
-  $("promptText").textContent="Sticker time! Pop all the "+t.toUpperCase()+" balloons.";
-  var f=$("field"); f.textContent=""; f.className="field hunt";
-  var Wd=f.clientWidth||600, Hd=f.clientHeight||500, n=cells.length;
-  var bs=Math.max(50,Math.min(118,Math.sqrt(Wd*Hd/(n*3.6))));
-  f.style.setProperty("--bsize",bs+"px");
-  var fw=bs, fh=bs*1.18+38;
-  var cols=Math.max(2,Math.ceil(Math.sqrt(n*Wd/Hd))), rows=Math.ceil(n/cols), objs=[];
+  var n=cells.length, top=0, areaH=Hd;
+  if(mode==="feed"){
+    areaH=Math.max(160,Hd-150);
+    var pet=document.createElement("div"); pet.className="animal"; pet.textContent=STICKERS[stickers()%STICKERS.length]; f.appendChild(pet);
+    me.fx=function(o){                      /* the balloon flies down to the animal, who gobbles it */
+      var px=Wd/2-fw/2, py=Hd-120;
+      o.el.className="floater fed";
+      o.el.style.transform="translate("+px+"px,"+py+"px) scale(.25)";
+      setTimeout(function(){ pet.classList.remove("chomp"); void pet.offsetWidth; pet.classList.add("chomp"); tone(180,90,0,.12,"square",.12); },520);
+    };
+  }
+  size(Math.max(50,Math.min(118,Math.sqrt(Wd*areaH/(n*3.6)))));
+  var cols=Math.max(2,Math.ceil(Math.sqrt(n*Wd/areaH))), rows=Math.ceil(n/cols);
   cells.forEach(function(c,i){
-    var wrap=document.createElement("div"); wrap.className="floater"; f.appendChild(wrap);
-    var b=addBalloon(wrap,c,face(c),false,COLORS[(i*5+Math.floor(i/4))%COLORS.length]);
-    b.setAttribute("aria-label","letter "+c.toUpperCase());
+    var o=make(c,i,
+      Math.max(0,Math.min(Wd-fw,((i%cols)+.5)*Wd/cols-fw/2+(Math.random()-.5)*12)),
+      Math.max(0,Math.min(areaH-fh,(Math.floor(i/cols)+.5)*areaH/rows-fh/2+(Math.random()-.5)*12))+top);
     var a=Math.random()*Math.PI*2, sp=11+Math.random()*9;
-    var o={el:wrap,alive:true,
-      x:Math.max(0,Math.min(Wd-fw,((i%cols)+.5)*Wd/cols-fw/2+(Math.random()-.5)*12)),
-      y:Math.max(0,Math.min(Hd-fh,(Math.floor(i/cols)+.5)*Hd/rows-fh/2+(Math.random()-.5)*12)),
-      vx:Math.cos(a)*sp, vy:Math.sin(a)*sp};
-    wrap.style.transform="translate("+o.x+"px,"+o.y+"px)";
-    objs.push(o);
-    b.addEventListener("click",function(){ huntTap(c,b,o); });
+    o.vx=Math.cos(a)*sp; o.vy=Math.sin(a)*sp;
   });
-  f.style.setProperty("--bsize",bs+"px");
-  say(["Sticker time!","Pop all the "+t.toUpperCase()+" balloons."]);
-  warm(["One more!","Yes!","You got it!"]);
-  if(calm||!window.requestAnimationFrame) return;
+  if(mode!=="drift"||calm||!window.requestAnimationFrame) return;
   var last=0, frame=0;
-  function step(ts){
-    if(round!==me||!$("play").classList.contains("on")) return;
+  (function step(ts){
+    if(!running()) return;
     var dt=last?Math.min(0.05,(ts-last)/1000):0; last=ts;
     if(frame++%40===0){ Wd=f.clientWidth||Wd; Hd=f.clientHeight||Hd; }
     var i,j,a,b;
@@ -752,11 +853,10 @@ function startHunt(){
       a.x+=a.vx*dt; a.y+=a.vy*dt;
       if(a.x<0){ a.x=0; a.vx=Math.abs(a.vx); } else if(a.x>Wd-fw){ a.x=Wd-fw; a.vx=-Math.abs(a.vx); }
       if(a.y<0){ a.y=0; a.vy=Math.abs(a.vy); } else if(a.y>Hd-fh){ a.y=Hd-fh; a.vy=-Math.abs(a.vy); }
-      a.el.style.transform="translate("+a.x.toFixed(1)+"px,"+a.y.toFixed(1)+"px)";
+      place(a);
     }
     requestAnimationFrame(step);
-  }
-  requestAnimationFrame(step);
+  })(0);
 }
 function huntTap(c,btn,o){
   if(!round||!round.hunt||round.done) return;
@@ -766,7 +866,8 @@ function huntTap(c,btn,o){
     say(["That is "+c.toUpperCase()+".","Pop all the "+round.t.toUpperCase()+" balloons."]);
     return;
   }
-  btn.classList.add("pop"); btn.disabled=true; o.alive=false; confetti(btn); sfxPop();
+  btn.disabled=true; o.alive=false; sfxPop();
+  if(round.mode==="feed"&&!calm) round.fx(o); else { btn.classList.add("pop"); confetti(btn); }
   round.left--;
   var cnt=$("count"); cnt.textContent=String(round.left);
   cnt.classList.remove("tick"); void cnt.offsetWidth; cnt.classList.add("tick");
@@ -774,7 +875,10 @@ function huntTap(c,btn,o){
   if(round.left<=0){
     round.done=true;
     S.huntDone=S.stars; save();
-    say([nameOk?"You did it, "+cleanName(S.name)+"!":pick(["Yes!","You got it!"])],function(){ openBook(true); });
+    var wait=round.mode==="feed"?700:0;
+    setTimeout(function(){
+      say([nameOk?"You did it, "+cleanName(S.name)+"!":pick(["Yes!","You got it!"])],function(){ openBook(true); });
+    },wait);
   }
 }
 
@@ -819,29 +923,52 @@ function pips(p){
   for(var i=1;i<=4;i++){ var x=document.createElement("i"); if(i<=p.s) x.className="on"; s.appendChild(x); }
   return s;
 }
+function playerLabel(pl,i){ return cleanName(pl.name)||("Player "+(i+1)); }
+function drawWho(){
+  ["who","whoGrown"].forEach(function(id){
+    var el=$(id); el.textContent="";
+    if(id==="who") el.hidden=players.list.length<2;
+    players.list.forEach(function(pl,i){
+      var b=document.createElement("button"); b.className="chip"; b.textContent=playerLabel(pl,i);
+      b.setAttribute("aria-pressed",pl.id===players.cur?"true":"false");
+      b.addEventListener("click",function(){ switchPlayer(pl.id); });
+      el.appendChild(b);
+    });
+  });
+}
+function switchPlayer(id){
+  hush();
+  players.cur=id; savePlayers(); loadPlayer(id);
+  round=null; lastLetter=null; missRun=0; lastFresh=-9; praiseNo=0;
+  drawWho(); drawShelf();
+  checkName(function(){ if($("grown").classList.contains("on")) drawGrown(); });
+  if($("grown").classList.contains("on")) drawGrown();
+}
 function nameNote(){
   var nm=cleanName(S.name);
-  $("nameStatus").textContent = !nm ? "No name saved."
+  $("nameStatus").textContent = !nm ? "No name saved for this player."
     : nameOk ? "Saved. The voice will greet and praise "+nm+" by name."
     : "Saved, and shown on the start screen. The voice has no recording of this name yet, so spoken praise will leave the name out.";
 }
 function drawGrown(){
+  drawWho();
   $("nameInput").value=cleanName(S.name); nameNote();
+  $("removePlayer").hidden=players.list.length<2;
   [].forEach.call($("caseSeg").children,function(b){ b.setAttribute("aria-pressed",b.getAttribute("data-v")===S.caseMode?"true":"false"); });
-  var names={U:"Capital letters",L:"Small letters",P:"Picture starts with",W:"First letter of a word"};
+  var names={U:"Capital letters",L:"Small letters",M:"Capital and small matched",P:"Picture starts with",W:"First letter of a word",F:"Letter inside a word"};
   var sum=$("sum"); sum.textContent="";
   SKILLS.forEach(function(k){
     var known=ALL.filter(function(l){ var p=peek(l,k); return p.n>0&&p.s>=3; }).length;
     var d=document.createElement("div"), b=document.createElement("b");
     b.textContent=known+" of "+((k==="P"||k==="W")?25:26);
-    d.appendChild(b); d.appendChild(document.createTextNode(names[k]+" she knows well")); sum.appendChild(d);
+    d.appendChild(b); d.appendChild(document.createTextNode(names[k])); sum.appendChild(d);
   });
   var pairs=[];
   Object.keys(S.mix).forEach(function(t){ Object.keys(S.mix[t]).forEach(function(c){ if(S.mix[t][c]>=2) pairs.push(c.toUpperCase()+" when asked for "+t.toUpperCase()); }); });
-  $("mix").textContent = pairs.length ? "Often picks "+pairs.slice(0,6).join(", ")+"." : "No letters are being mixed up often so far.";
+  $("mix").textContent = "The numbers show how many letters she knows well in each skill. "+(pairs.length ? "She often picks "+pairs.slice(0,6).join(", ")+"." : "No letters are being mixed up often so far.");
   var tb=$("know"); tb.textContent="";
   var hr=document.createElement("tr");
-  ["Letter","Capital","Small","Picture","Word"].forEach(function(h){ var th=document.createElement("th"); th.textContent=h; hr.appendChild(th); });
+  ["","Capital","Small","Match","Picture","Word","In word"].forEach(function(h){ var th=document.createElement("th"); th.textContent=h; hr.appendChild(th); });
   tb.appendChild(hr);
   ALL.forEach(function(l){
     var any=SKILLS.some(function(k){ return peek(l,k).n>0; });
@@ -858,10 +985,26 @@ $("caseSeg").addEventListener("click",function(e){
 });
 $("nameSave").addEventListener("click",function(){
   S.name=cleanName($("nameInput").value); save();
+  players.list.forEach(function(pl){ if(pl.id===players.cur) pl.name=S.name; }); savePlayers();
   $("nameStatus").textContent="Checking.";
   checkName(function(){ drawGrown(); });
 });
-var resetArmed=false, lettersArmed=false;
+$("addPlayer").addEventListener("click",function(){
+  var id="p"+Date.now();
+  players.list.push({id:id,name:""}); savePlayers();
+  switchPlayer(id);
+  $("nameStatus").textContent="New player added. Type a name and press Save name.";
+  try{ $("nameInput").focus(); }catch(e){}
+});
+var resetArmed=false, lettersArmed=false, removeArmed=false;
+$("removePlayer").addEventListener("click",function(){
+  if(players.list.length<2) return;
+  if(!removeArmed){ removeArmed=true; this.textContent="Tap again to remove this player and their stickers"; return; }
+  removeArmed=false; this.textContent="Remove this player";
+  try{ localStorage.removeItem(dataKey(players.cur)); }catch(e){}
+  players.list=players.list.filter(function(pl){ return pl.id!==players.cur; });
+  switchPlayer(players.list[0].id);
+});
 $("reset").addEventListener("click",function(){
   if(!resetArmed){ resetArmed=true; this.textContent="Tap again to erase everything"; return; }
   S.it={}; S.mix={}; S.stars=0; delete S.huntDone; save();
@@ -876,9 +1019,11 @@ $("resetLetters").addEventListener("click",function(){
 /* ---------- navigation ---------- */
 $("goPlay").addEventListener("click",function(){ show("play"); greetNext=true; newRound(); });
 $("goLearn").addEventListener("click",function(){ show("learn"); meetIdx={}; drawTiles(); say(["Tap a letter."]); });
-$("goGrown").addEventListener("click",function(){ resetArmed=false; lettersArmed=false; $("reset").textContent="Erase everything"; $("resetLetters").textContent="Reset letter progress, keep stickers"; show("grown"); drawGrown(); });
+$("goGrown").addEventListener("click",function(){ resetArmed=false; lettersArmed=false; removeArmed=false; $("removePlayer").textContent="Remove this player"; $("reset").textContent="Erase everything"; $("resetLetters").textContent="Reset letter progress, keep stickers"; show("grown"); drawGrown(); });
 [].forEach.call(document.querySelectorAll(".home-btn"),function(b){ b.addEventListener("click",function(){ round=null; show("home"); }); });
 
+players.list.forEach(function(pl){ if(pl.id===players.cur&&!pl.name&&S.name) pl.name=S.name; });
+drawWho();
 drawShelf();
 checkName();
 })();
