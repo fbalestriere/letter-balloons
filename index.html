@@ -312,6 +312,7 @@ var GROUPS=["satp","inmd","gock","eurh","bflj","vwxy","zq"];
 var COLORS=["#e5484d","#2f7de1","#23995a","#8a4fd3","#e36f0f","#d6409f"];
 var STICKERS=["🦊","🐼","🦄","🐸","🐙","🦋","🐝","🦖","🐳","🐵","🐢","🦁","🐧","🦉","🐨","🐞","🦒","🐬","🐠","🐰"];
 var KEY="letter-balloons-v1";
+var SND_INIT=function(){ ALL.forEach(function(l){ if(!SND[L[l][0]]) SND[L[l][0]]=l; }); };
 
 /* ---------- saved state ---------- */
 var S={scores:{},seen:{},active:GROUPS[0].split(""),stars:0,letterCase:"upper",iso:false,voice:"rounded",lv:null,mix:{}};
@@ -346,7 +347,7 @@ if(synth){ loadVoice(); try{ synth.addEventListener("voiceschanged",loadVoice); 
 else { $("noVoice").hidden=false; }
 var voiceNote="Checking for the Claude voice.";
 function setNote(t){ voiceNote=t; $("voiceStatus").textContent=t; $("voiceSeg").hidden=!cl; }
-var NO_CLAUDE="The Claude voice is not offered in this app or browser, so the game is using this device's own voice.";
+var NO_CLAUDE="This copy of the game uses a recorded voice.";
 function findClaude(tries){
   if(window.claude&&typeof window.claude.use==="function"){
     window.claude.use("tts").then(function(t){
@@ -377,13 +378,64 @@ function deviceSeq(list,my,done){
   }
   next();
 }
+/* ----- recorded voice: one small sound file per sentence, in the audio folder ----- */
+var SND={}, clipBuf={}, clipWait={}, curSrc=null, CLIP_PAUSE=380;
+function getAC(){
+  try{
+    if(!ac){ var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null; ac=new AC(); }
+    if(ac.state==="suspended") ac.resume();
+  }catch(e){ return null; }
+  return ac;
+}
+function clipKey(t){
+  var bare=String(t).replace(/[.!?,]+$/,"");
+  if(SND[bare]) return "snd-"+SND[bare];
+  return bare.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+}
+function loadClip(key,cb){
+  if(clipBuf[key]!==undefined){ cb(clipBuf[key]); return; }
+  if(clipWait[key]){ clipWait[key].push(cb); return; }
+  clipWait[key]=[cb];
+  function done(buf){ clipBuf[key]=buf; var w=clipWait[key]||[]; delete clipWait[key]; w.forEach(function(f){ f(buf); }); }
+  var a=getAC(); if(!a){ done(null); return; }
+  try{
+    var x=new XMLHttpRequest(); x.open("GET","audio/"+key+".mp3",true); x.responseType="arraybuffer";
+    x.onload=function(){
+      if(x.status!==200&&x.status!==0){ done(null); return; }
+      try{ a.decodeAudioData(x.response,function(b){ done(b); },function(){ done(null); }); }catch(e){ done(null); }
+    };
+    x.onerror=function(){ done(null); };
+    x.send();
+  }catch(e){ done(null); }
+}
+function warm(texts){ if(!ac) return; [].concat(texts).forEach(function(t){ loadClip(clipKey(t),function(){}); }); }
+function clipSeq(list,my,done){
+  var i=0;
+  if(synth){ try{ synth.cancel(); }catch(e){} }
+  function next(){
+    if(my!==sayToken) return;
+    if(i>=list.length){ if(done) done(); return; }
+    var text=list[i++], called=false;
+    function after(){ if(called) return; called=true; if(my===sayToken) setTimeout(next,i>=list.length?150:CLIP_PAUSE); }
+    loadClip(clipKey(text),function(buf){
+      if(my!==sayToken) return;
+      if(!buf){ deviceOne(text,after); return; }
+      try{
+        var src=ac.createBufferSource(); src.buffer=buf; src.connect(ac.destination);
+        src.onended=after; curSrc=src; src.start(0);
+        setTimeout(after,buf.duration*1000+400);
+      }catch(e){ deviceOne(text,after); }
+    });
+  }
+  getAC(); next();
+}
 /* Speaks one sentence at a time, with a pause after each.
    The Claude voice gets all the sentences in one request, one line each. */
 function say(parts,done){
   var my=++sayToken, list=[], finished=false;
   [].concat(parts).forEach(function(p){ (String(p).match(/[^.!?]+[.!?]*/g)||[p]).forEach(function(x){ x=x.trim(); if(x) list.push(x); }); });
   function fin(){ if(finished||my!==sayToken) return; finished=true; if(done) done(); }
-  if(!cl){ deviceSeq(list,my,fin); return; }
+  if(!cl){ clipSeq(list,my,fin); return; }
   var lines=list.map(function(x){ return {text:x,voice:S.voice,rate:RATE,language:"en"}; });
   function failed(err){
     if(my!==sayToken||finished) return;
@@ -397,9 +449,11 @@ function say(parts,done){
   catch(e){ failed(e); }
   setTimeout(fin,8000+list.join(" ").length*170);
 }
+SND_INIT();
 function hush(){
   sayToken++;
   if(cl){ try{ cl.stop(); }catch(e){} }
+  if(curSrc){ try{ curSrc.onended=null; curSrc.stop(0); }catch(e){} curSrc=null; }
   if(synth){ try{ synth.cancel(); }catch(e){} }
 }
 
@@ -532,6 +586,9 @@ function newRound(){
   round={t:t,type:type,lv:lv,missed:false,done:false,choices:shuffle([t].concat(pickOthers(t,type,count-1,lv)))};
   S.seen[t]=true; P(t); save();
   drawRound(); ask();
+  var N=t.toUpperCase(), w=L[t][1];
+  warm(["Yes!","Great job!","You got it!","Hooray!","Try again.","That is "+N+".",N+" is for "+w+".",w+" starts with "+N+".","Pop the "+N+" balloon."]);
+  round.choices.forEach(function(c){ warm(["That is "+c.toUpperCase()+".",L[c][1]+" starts with "+c.toUpperCase()+"."]); });
 }
 function promptParts(){
   var t=round.t, N=t.toUpperCase(), snd=L[t][0], word=L[t][1];
