@@ -152,6 +152,33 @@ h1 span:nth-child(1){color:var(--berry)}
 @keyframes bob{0%,100%{transform:translateY(8px)}50%{transform:translateY(-10px)}}
 @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
 @keyframes pop{50%{transform:scale(1.25);opacity:1}100%{transform:scale(0);opacity:0}}
+/* fishing: letters on fish swimming across water; bath: letters in bubbles */
+.field.water{background:linear-gradient(#8fdcfa,#2f8fd8);border-radius:28px}
+.field.bath{background:linear-gradient(#f2fbff,#bfe9fb);border-radius:28px}
+.balloon.bubble{height:var(--bsize);border-radius:50%;border:3px solid rgba(255,255,255,.95);color:var(--c);
+  background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.95) 0,rgba(255,255,255,.95) 8%,rgba(255,255,255,.3) 10%,rgba(190,225,255,.35) 65%,rgba(140,190,255,.6) 100%);
+  box-shadow:none;text-shadow:0 2px 0 #fff}
+.balloon.bubble::before,.balloon.bubble::after,.balloon.fishy::before{display:none}
+.balloon.fishy{width:calc(var(--bsize)*1.3);height:calc(var(--bsize)*.8);border-radius:50%;font-size:calc(var(--bsize)*.46);
+  background:radial-gradient(circle at 78% 38%,#fff 0,#fff 5%,#1d2f5e 6%,#1d2f5e 9%,transparent 10%),var(--c)}
+.balloon.fishy::after{left:auto;right:100%;bottom:auto;top:50%;transform:translateY(-50%);margin-right:-6px;
+  border:calc(var(--bsize)*.26) solid transparent;border-right-color:var(--c);border-left-width:0}
+.balloon.fishy.left{background:radial-gradient(circle at 22% 38%,#fff 0,#fff 5%,#1d2f5e 6%,#1d2f5e 9%,transparent 10%),var(--c)}
+.balloon.fishy.left::after{right:auto;left:100%;margin-left:-6px;margin-right:0;border-right-color:transparent;border-left-color:var(--c);border-right-width:0;border-left-width:calc(var(--bsize)*.26)}
+.cards{flex:1;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;padding-bottom:20px}
+.mcard{width:21vw;max-width:150px;height:25vw;max-height:180px;margin:1.6vw;border-radius:20px;background:#2f7de1;color:#fff;
+  font:700 64px/1 var(--letters);box-shadow:0 6px 0 rgba(29,47,94,.2);transition:transform .25s,background .25s}
+.mcard.up{background:#fff;color:var(--ink);transform:rotateY(0)}
+.mcard.got{background:#d3f9d8;color:#1b7a35}
+.mcard.down{font-size:0}
+.mcard.down::after{content:"🎈";font-size:56px}
+.baskets{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding-bottom:18px}
+.item{font-size:110px;line-height:1;margin-top:10px;transition:transform .55s ease-in,opacity .55s}
+.brow{display:flex;justify-content:center;width:100%}
+.basket{width:40%;max-width:280px;margin:0 3%;border-radius:0 0 46px 46px;background:#c98a4a;color:#fff;padding:18px 0 22px;
+  box-shadow:inset 0 -10px 0 rgba(0,0,0,.15),0 6px 0 rgba(29,47,94,.2);font:700 84px/1 var(--letters);border-top:10px solid #8a5a32}
+.basket.wrong{animation:shake .5s}
+.basket.yes{background:#23995a}
 .bit{position:fixed;width:14px;height:14px;border-radius:4px;pointer-events:none;z-index:13;animation:fly .8s ease-out forwards}
 @keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(260deg);opacity:0}}
 
@@ -811,6 +838,7 @@ function addBalloon(f,c,label,isPic,color){
   return b;
 }
 function drawRound(){
+  $("field").className="field";
   drawStars();
   $("hint").hidden=true; $("count").hidden=true; $("wordShow").hidden=true; $("wordShow").style.minHeight=""; $("slots").hidden=true;
   var k=round.k, t=round.t;
@@ -886,7 +914,7 @@ function startHunt(force,opt){
   var mode=["drift","rise","feed"][level%3];
   if(level>=3&&level%4===3&&goodPics.length>=3) mode="pics";
   if(force) mode=force;
-  if(mode==="rise"&&(calm||!window.requestAnimationFrame)) mode="drift";
+  if((mode==="rise"||mode==="fish"||mode==="bubbles")&&(calm||!window.requestAnimationFrame)) mode="drift";
   var known=ALL.filter(function(l){ var p=peek(l,pk); return p.n>0&&p.s>=1; });
   var t = opt.letter || (mode==="pics" ? pick(goodPics) : known.length?pick(known):(lastLetter||"s"));
   lastLetter=t;
@@ -903,7 +931,7 @@ function startHunt(force,opt){
   var grow=Math.min(3,Math.floor(level/3));
   var need = mode==="pics" ? Math.min(W[t].length,4) : mode==="feed" ? 4+Math.floor(Math.random()*3) : 4+Math.floor(Math.random()*3)+grow;
   if(targets.length>1) need=Math.max(need,6);
-  var find = mode==="pics" ? "Find the pictures that start with "+N+"." : opt.friend ? "Can you find all the "+N+" balloons?" : "Find the "+N+" balloons.";
+  var find = mode==="fish" ? "Catch the "+N+" fish." : mode==="bubbles" ? "Pop the "+N+" bubbles." : mode==="pics" ? "Find the pictures that start with "+N+"." : opt.friend ? "Can you find all the "+N+" balloons?" : "Find the "+N+" balloons.";
   var findLines=[find];
   if(targets.length>1) findLines.push("And the "+targets[1].toUpperCase()+" balloons.");
   var me=round={hunt:true,mode:mode,t:t,targets:targets,k:pk,need:need,left:need,done:false,word:W[t][0],find:find,findLines:findLines,friend:opt.friend||null};
@@ -918,13 +946,15 @@ function startHunt(force,opt){
   $("promptText").textContent=introLines.concat(["You need "+NUMW[need]+"."]).concat(findLines).join(" ");
   var sl=$("slots"); sl.textContent=""; sl.hidden=false;       /* one empty spot for each balloon she must collect */
   for(var q=0;q<need;q++){ var dot=document.createElement("i"); dot.style.animationDelay=(0.9+q*0.22)+"s"; sl.appendChild(dot); }
-  var f=$("field"); f.textContent=""; f.removeAttribute("style"); f.className="field hunt";
+  var f=$("field"); f.textContent=""; f.removeAttribute("style"); f.className="field hunt"+(mode==="fish"?" water":mode==="bubbles"?" bath":"");
   var Wd=f.clientWidth||600, Hd=f.clientHeight||500, objs=[], bs, fw, fh;
   function size(px){ bs=px; fw=bs; fh=bs*1.18+38; f.style.setProperty("--bsize",bs+"px"); }
   function place(o){ o.el.style.transform="translate("+o.x.toFixed(1)+"px,"+o.y.toFixed(1)+"px)"; }
   function make(c,i,x,y,w){
     var wrap=document.createElement("div"); wrap.className="floater"; f.appendChild(wrap);
     var b=addBalloon(wrap,c,w?w[1]:face(c),!!w,COLORS[(i*5+Math.floor(i/4))%COLORS.length]);
+    if(mode==="bubbles") b.classList.add("bubble");
+    if(mode==="fish") b.classList.add("fishy");
     b.setAttribute("aria-label",w?w[0]:"letter "+c.toUpperCase());
     var o={el:wrap,alive:true,x:x,y:y,vx:0,vy:0,word:w||null};
     place(o); objs.push(o);
@@ -935,8 +965,37 @@ function startHunt(force,opt){
   say(introLines.concat(["You need "+NUMW[need]+"."]).concat(findLines));
   warm(NUMW.slice(1,need+1).map(function(x){ return x+"!"; }));
 
-  if(mode==="rise"){
-    /* balloons keep floating up from the bottom, in no fixed pattern, until she has caught enough */
+  if(mode==="fish"){
+    /* fish swim across the water in rows, some one way and some the other */
+    size(Math.max(52,Math.min(100,Hd/5.2))); fw=bs*1.3+20; fh=bs*0.8;
+    var rows=Math.max(3,Math.floor(Hd/(fh*1.5))), rowLast=[], sinceF=1, madeF=0, clockF=0.2, gapF=0.7, lastF=0, lastDF="";
+    me.fx=function(){};
+    (function swim(ts){
+      if(!running()) return;
+      var dt=lastF?Math.min(0.05,(ts-lastF)/1000):0; lastF=ts; clockF+=dt;
+      if(clockF>=gapF&&!me.done){
+        var free=[]; for(var r=0;r<rows;r++){ var pv=rowLast[r], dir=r%2?-1:1;
+          if(!pv||(dir>0?pv.x>fw*1.4:pv.x<Wd-fw*2.4)) free.push(r); }
+        if(free.length){
+          clockF=0; gapF=0.6+Math.random()*0.7;
+          var row=pick(free), dir=row%2?-1:1;
+          var isT=sinceF>=4||(sinceF>=1&&Math.random()<.32); sinceF=isT?0:sinceF+1;
+          var d; do{ d=pick(pool); }while(d===lastDF&&pool.length>1); if(!isT) lastDF=d;
+          var o=make(isT?pick(targets):d,madeF++,dir>0?-fw:Wd,(row+.5)*Hd/rows-fh/2);
+          if(dir<0) o.el.firstChild.classList.add("left");
+          o.vx=dir*(55+Math.random()*20); rowLast[row]=o;
+        } else clockF=gapF-0.15;
+      }
+      for(var i=objs.length-1;i>=0;i--){
+        var a=objs[i]; a.x+=a.vx*dt; a.y+=Math.sin((ts/600)+i)*0.15; place(a);
+        if(a.x<-fw-20||a.x>Wd+20){ if(a.el.parentNode) f.removeChild(a.el); objs.splice(i,1); }
+      }
+      requestAnimationFrame(swim);
+    })(0);
+    return;
+  }
+  if(mode==="rise"||mode==="bubbles"){
+    /* balloons (or bubbles) keep floating up from the bottom, in no fixed pattern, until she has caught enough */
     size(Math.max(56,Math.min(118,Wd/5.6)));
     var lanes=Math.max(3,Math.floor(Wd/(fw*1.2))), laneLast=[], sinceT=1, made=0, clock=0.3, gap=0.8, lastTs=0, lastD="";
     var fast=Math.min(15,level*2);
@@ -955,12 +1014,12 @@ function startHunt(force,opt){
         var d; do{ d=pick(pool); }while(d===lastD&&pool.length>1);
         if(!isT) lastD=d;
         var o=make(isT?pick(targets):d,made++,(lane+.5)*Wd/lanes-fw/2,Hd);
-        o.vy=-(56+fast+Math.random()*20);
+        o.vy=-(56+fast+Math.random()*20)*(mode==="bubbles"?0.8:1); o.ph=Math.random()*6;
         if(laneLast[lane]&&laneLast[lane].y>-fh) o.vy=Math.max(o.vy,laneLast[lane].vy);   /* never catches the one ahead */
         laneLast[lane]=o;
       }
       for(var i=objs.length-1;i>=0;i--){
-        var a=objs[i]; a.y+=a.vy*dt; place(a);
+        var a=objs[i]; a.y+=a.vy*dt; if(mode==="bubbles") a.x+=Math.sin(ts/500+a.ph)*0.6; place(a);
         if(a.y<-fh-10){ if(a.el.parentNode) f.removeChild(a.el); objs.splice(i,1); }
       }
       requestAnimationFrame(step);
@@ -1213,6 +1272,108 @@ $("goGrown").addEventListener("click",function(){ resetArmed=false; lettersArmed
   round=null; show("home");
 }); });
 
+/* ---------- memory pairs: turn over two cards that match ---------- */
+function stopLetters(n){                 /* letters for a map game: ones she has met, weakest first, topped up with new ones */
+  var pk=primary();
+  var met=ORDER.filter(function(l){ return peek(l,pk).n>0; });
+  met.sort(function(a,b){ return peek(a,pk).s-peek(b,pk).s+Math.random()-0.5; });
+  var out=met.slice(0,n);
+  ORDER.forEach(function(l){ if(out.length<n&&out.indexOf(l)<0) out.push(l); });
+  return shuffle(out);
+}
+function startMemory(){
+  var pk=primary(), letters=stopLetters(ORDER.filter(function(l){ return peek(l,pk).n>0; }).length>=6?4:3);
+  var cards=[];
+  letters.forEach(function(l){
+    var mixed=S.caseMode==="auto"&&peek(l,"L").s>=2;          /* big and small partners once she knows the small letter */
+    cards.push({l:l,face:show1(l,pk==="L")}); cards.push({l:l,face:mixed?(pk==="L"?l.toUpperCase():l):show1(l,pk==="L")});
+  });
+  shuffle(cards);
+  round={memory:true,left:letters.length,need:letters.length,first:null,lock:false,done:false,t:letters[0],k:pk,word:W[letters[0]][0]};
+  drawStars(); $("hint").hidden=true; $("wordShow").hidden=true;
+  var cnt=$("count"); cnt.textContent=String(letters.length); cnt.hidden=false;
+  var sl=$("slots"); sl.textContent=""; sl.hidden=false;
+  for(var q=0;q<letters.length;q++){ var dot=document.createElement("i"); dot.style.animationDelay="0s"; sl.appendChild(dot); }
+  $("promptText").textContent="Find the matching pairs.";
+  var f=$("field"); f.textContent=""; f.removeAttribute("style"); f.className="field cards";
+  cards.forEach(function(cd){
+    var b=document.createElement("button"); b.className="mcard down"; b.textContent=cd.face; b.setAttribute("data-c",cd.l);
+    b.setAttribute("aria-label","card");
+    b.addEventListener("click",function(){ flip(cd,b); });
+    f.appendChild(b);
+  });
+  say(["Find the matching pairs."]);
+}
+function flip(cd,b){
+  var r=round; if(!r||!r.memory||r.lock||r.done||!b.classList.contains("down")) return;
+  b.classList.remove("down"); b.classList.add("up"); tone(700,900,0,.08,"sine",.12);
+  say([cd.l.toUpperCase()+"."]);
+  if(!r.first){ r.first={cd:cd,b:b}; return; }
+  var a=r.first; r.first=null;
+  if(a.cd.l===cd.l){
+    a.b.classList.add("got"); b.classList.add("got"); sfxPop(); confetti(b);
+    r.left--;
+    var got=r.need-r.left, dot=$("slots").children[got-1]; if(dot) dot.className="full";
+    $("count").textContent=String(r.left);
+    if(r.left<=0){ r.done=true; say(["That is "+cd.l.toUpperCase()+".",praiseLine()],endStop); }
+    else say(["That is "+cd.l.toUpperCase()+"."]);
+  } else {
+    r.lock=true;
+    setTimeout(function(){ [a.b,b].forEach(function(x){ x.classList.remove("up"); x.classList.add("down"); }); r.lock=false; },1300);
+  }
+}
+
+/* ---------- two baskets: put each picture in the basket for its first letter ---------- */
+function startBaskets(){
+  var pk=primary();
+  var two=stopLetters(8).filter(function(l){ return l!=="x"&&W[l].length>=2; });
+  var a=two[0], b=two.filter(function(l){ return !sameSound(l,a); })[0];
+  var items=[];
+  [a,b].forEach(function(l){ shuffle(W[l].slice()).concat(shuffle(W[l].slice())).slice(0,3).forEach(function(w){ items.push({l:l,w:w}); }); });
+  shuffle(items);
+  round={baskets:true,items:items,at:0,need:items.length,done:false,lock:false,missed:false,t:a,k:"P",word:W[a][0],pair:[a,b]};
+  drawStars(); $("hint").hidden=true; $("count").hidden=true; $("wordShow").hidden=true;
+  var sl=$("slots"); sl.textContent=""; sl.hidden=false;
+  for(var q=0;q<items.length;q++){ var dot=document.createElement("i"); dot.style.animationDelay="0s"; sl.appendChild(dot); }
+  var f=$("field"); f.textContent=""; f.removeAttribute("style"); f.className="field baskets";
+  var it=document.createElement("div"); it.className="item"; it.id="bItem"; f.appendChild(it);
+  var row=document.createElement("div"); row.className="brow"; f.appendChild(row);
+  shuffle([a,b]).forEach(function(l){
+    var bk=document.createElement("button"); bk.className="basket"; bk.textContent=show1(l,pk==="L"); bk.setAttribute("data-c",l);
+    bk.setAttribute("aria-label","basket for "+l.toUpperCase());
+    bk.addEventListener("click",function(){ basketTap(l,bk); });
+    row.appendChild(bk);
+  });
+  say(["Put each picture in the right basket."],nextItem);
+}
+function nextItem(){
+  var r=round; if(!r||!r.baskets) return;
+  if(r.at>=r.items.length){ r.done=true; say([praiseLine()],endStop); return; }
+  var cur=r.items[r.at], el=$("bItem");
+  el.style.transition="none"; el.style.transform=""; el.style.opacity="1"; el.textContent=cur.w[1];
+  r.missed=false; r.lock=false; $("wordShow").hidden=true;
+  $("promptText").textContent=cur.w[0]+". Which basket?";
+  say([cur.w[0]+".","Which basket?"]);
+}
+function basketTap(l,bk){
+  var r=round; if(!r||!r.baskets||r.lock||r.done||r.at>=r.items.length) return;
+  var cur=r.items[r.at], it=item(cur.l,"P");
+  if(l!==cur.l){
+    bk.classList.remove("wrong"); void bk.offsetWidth; bk.classList.add("wrong"); sfxMiss();
+    if(!r.missed){ r.missed=true; it.s=Math.max(0,it.s-1); it.n++; it.due=roundNo+2; save(); }
+    say(["Try again.",cur.w[0]+"."]); return;
+  }
+  r.lock=true; sfxPop();
+  if(!r.missed){ it.s=Math.min(4,it.s+1); it.n++; save(); }
+  var el=$("bItem"), br=bk.getBoundingClientRect(), er=el.getBoundingClientRect();
+  el.style.transition=""; el.style.transform="translate("+(br.left+br.width/2-er.left-er.width/2)+"px,"+(br.top-er.top)+"px) scale(.35)"; el.style.opacity=".2";
+  bk.classList.add("yes"); setTimeout(function(){ bk.classList.remove("yes"); },600);
+  var dot=$("slots").children[r.at]; if(dot) dot.className="full";
+  showWord(cur.l,cur.w);
+  r.at++;
+  say([cur.w[0]+" starts with "+cur.l.toUpperCase()+"."],function(){ setTimeout(nextItem,500); });
+}
+
 /* ---------- map stops: the adventure map runs mini-games through these ----------
    three: get three right (a miss does not erase progress)    big: five right, then a balloon collector
    drift, rise, feed: the balloon rounds, without a sticker at the end */
@@ -1255,6 +1416,8 @@ window.LB={
       startHunt("feed",{letter:L,friend:fr,food:food,intro:["Hi! I'm "+fr.name+".","I'm so hungry!","I love "+food[0]+"!",F+" starts with "+L.toUpperCase()+"."]});
       return;
     }
+    if(kind==="memory"){ stopRun.phase="custom"; startMemory(); return; }
+    if(kind==="baskets"){ stopRun.phase="custom"; startBaskets(); return; }
     if(stopRun.phase==="ask") newRound(); else startHunt(kind);
   }
 };
