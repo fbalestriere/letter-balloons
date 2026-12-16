@@ -405,7 +405,7 @@ var calm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)"
 
 /* ---------- sound ---------- */
 var ac=null, synth=("speechSynthesis" in window)?window.speechSynthesis:null, sayToken=0;
-var clipBuf={}, clipWait={}, curSrc=null, CLIP_PAUSE=380;
+var clipBuf={}, clipWait={}, curSrc=null, CLIP_PAUSE=380, VDIR="audio/";
 function getAC(){
   try{
     if(!ac){ var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null; ac=new AC(); }
@@ -428,14 +428,15 @@ function sfxLand(){ tone(784,784,0,.15,"sine",.18); tone(1047,1047,.13,.15,"sine
 
 /* The voice is a set of recordings, one small file per sentence, in the audio folder. */
 function clipKey(t){ return String(t).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,""); }
-function loadClip(key,cb){
+function loadClip(key0,cb){
+  var key=VDIR+key0;                    /* each speaker has their own folder of recordings */
   if(clipBuf[key]!==undefined){ cb(clipBuf[key]); return; }
   if(clipWait[key]){ clipWait[key].push(cb); return; }
   clipWait[key]=[cb];
   function done(buf){ clipBuf[key]=buf; var w=clipWait[key]||[]; delete clipWait[key]; w.forEach(function(f){ f(buf); }); }
   var a=getAC(); if(!a){ done(null); return; }
   try{
-    var x=new XMLHttpRequest(); x.open("GET","audio/"+key+".mp3",true); x.responseType="arraybuffer";
+    var x=new XMLHttpRequest(); x.open("GET",key+".mp3",true); x.responseType="arraybuffer";
     x.onload=function(){
       if(x.status!==200&&x.status!==0){ done(null); return; }
       try{ a.decodeAudioData(x.response,function(b){ done(b); },function(){ done(null); }); }catch(e){ done(null); }
@@ -476,14 +477,60 @@ function say(list,done){
   getAC(); owlTalk(true); next();
 }
 /* word timings for every recording, so the bubble can light up each word as Hoot says it */
-var TIM={};
-try{ var tx=new XMLHttpRequest(); tx.open("GET","audio/timings.json",true);
-  tx.onload=function(){ try{ TIM=JSON.parse(tx.responseText)||{}; }catch(e){} }; tx.send(); }catch(e){}
-function owlTalk(on){ var o=$("again"); if(o) o.classList.toggle("talk",!!on); }
+var TIMS={};
+function loadTim(dir){
+  if(TIMS[dir]) return; TIMS[dir]={};
+  try{ var tx=new XMLHttpRequest(); tx.open("GET",dir+"timings.json",true);
+    tx.onload=function(){ try{ TIMS[dir]=JSON.parse(tx.responseText)||{}; }catch(e){} }; tx.send(); }catch(e){}
+}
+loadTim("audio/");
+function setSpeaker(dir,face){ VDIR=dir; loadTim(dir); var o=$("again"); if(o) o.textContent=face; }
+var MUS={on:true,theme:null,out:null,timer:null,step:0,at:0};
+try{ MUS.on=localStorage.getItem("lb-music")!=="off"; }catch(e){}
+var THEMES={
+  meadow:{bpm:84,chords:[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],arp:[0,1,2,1,0,2,1,2],wave:"triangle",vol:0.045,bell:0.35},
+  game:{bpm:116,chords:[[67,71,74],[64,67,71],[60,64,67],[62,66,69]],arp:[0,2,1,2,0,1,2,1],wave:"triangle",vol:0.05,bell:0.5}
+};
+function hz(m){ return 440*Math.pow(2,(m-69)/12); }
+function note(m,t,len,wave,vol){
+  var o=ac.createOscillator(), g=ac.createGain();
+  o.type=wave; o.frequency.setValueAtTime(hz(m),t);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.015); g.gain.exponentialRampToValueAtTime(0.0001,t+len);
+  o.connect(g); g.connect(MUS.out); o.start(t); o.stop(t+len+0.05);
+}
+function musicTick(){
+  var th=THEMES[MUS.theme]; if(!th||!ac) return;
+  var dt=60/th.bpm/2;                       /* eighth notes */
+  if(MUS.at<ac.currentTime) MUS.at=ac.currentTime+0.05;
+  while(MUS.at<ac.currentTime+0.25){
+    var st=MUS.step, ch=th.chords[Math.floor(st/8)%th.chords.length];
+    note(ch[th.arp[st%8]]+12,MUS.at,dt*2.2,th.wave,th.vol);
+    if(st%8===0) note(ch[0]-12,MUS.at,dt*7,"sine",th.vol*1.6);
+    if(st%4===2&&Math.random()<th.bell) note(ch[Math.floor(Math.random()*3)]+24,MUS.at,dt*3,"sine",th.vol*0.7);
+    MUS.step++; MUS.at+=dt;
+  }
+}
+function music(theme){
+  MUS.theme=theme;
+  var a=getAC(); if(!a) return;
+  if(!MUS.out){ MUS.out=a.createGain(); MUS.out.gain.value=MUS.on?1:0; MUS.out.connect(a.destination); }
+  if(!theme||!MUS.on){ clearInterval(MUS.timer); MUS.timer=null; return; }
+  MUS.step=0; MUS.at=0;
+  if(!MUS.timer) MUS.timer=setInterval(musicTick,60);
+}
+function musicOn(on){
+  MUS.on=on; try{ localStorage.setItem("lb-music",on?"on":"off"); }catch(e){}
+  if(MUS.out) MUS.out.gain.value=on?1:0;
+  if(on&&MUS.theme&&!MUS.timer){ MUS.timer=setInterval(musicTick,60); }
+  if(!on){ clearInterval(MUS.timer); MUS.timer=null; }
+}
+function duck(on){ if(MUS.out&&MUS.on&&ac){ MUS.out.gain.setTargetAtTime(on?0.35:1,ac.currentTime,0.08); } }
+function owlTalk(on){
+  duck(on); var o=$("again"); if(o) o.classList.toggle("talk",!!on); }
 function showWords(text,key,buf,my){
   var bx=$("mbubble"); if(!bx) return;
   bx.textContent="";
-  var words=String(text).split(" "), n=words.length, tm=TIM[key];
+  var words=String(text).split(" "), n=words.length, tm=(TIMS[VDIR]||{})[key];
   var spans=words.map(function(w,j){ var s=document.createElement("span"); s.className="w"; s.textContent=w; bx.appendChild(s); if(j<n-1) bx.appendChild(document.createTextNode(" ")); return s; });
   var dur=buf?buf.duration:(tm?tm[tm.length-1]:n*0.45);
   var start=buf?ac.currentTime:0, d0=Date.now();
@@ -832,7 +879,8 @@ $("again").addEventListener("click",function(){ if(round&&!round.done) ask(); })
    balloons to the animal she is about to win), and later pics (pictures that start with a letter).
    Each one more sticker she owns makes the next round a little bigger. */
 var NUMW=["zero","one","two","three","four","five","six","seven","eight","nine","ten"];
-function startHunt(force){
+function startHunt(force,opt){
+  opt=opt||{};
   var pk=primary(), level=stickers();
   var goodPics=ALL.filter(function(l){ return W[l].length>=3&&peek(l,"P").n>0&&peek(l,"P").s>=3; });
   var mode=["drift","rise","feed"][level%3];
@@ -840,24 +888,34 @@ function startHunt(force){
   if(force) mode=force;
   if(mode==="rise"&&(calm||!window.requestAnimationFrame)) mode="drift";
   var known=ALL.filter(function(l){ var p=peek(l,pk); return p.n>0&&p.s>=1; });
-  var t = mode==="pics" ? pick(goodPics) : known.length?pick(known):(lastLetter||"s");
+  var t = opt.letter || (mode==="pics" ? pick(goodPics) : known.length?pick(known):(lastLetter||"s"));
   lastLetter=t;
+  var targets=[t];
+  if(opt.two){                         /* harder: collect two different letters */
+    var t2=shuffle(known.filter(function(l){ return l!==t; }))[0];
+    if(t2) targets.push(t2);
+  }
   var N=t.toUpperCase();
   var both=S.caseMode==="auto"&&peek(t,"L").s>=2;
   function face(l){ return both?(Math.random()<.5?l:l.toUpperCase()):show1(l,pk==="L"); }
   var look=((pk==="L"?LOOK_L:LOOK_U)[t]||"");
-  var pool=shuffle(ALL.filter(function(l){ return l!==t&&(peek(t,pk).s>=3||look.indexOf(l)<0); })).slice(0,10);
+  var pool=shuffle(ALL.filter(function(l){ return targets.indexOf(l)<0&&(peek(t,pk).s>=3||look.indexOf(l)<0); })).slice(0,10);
   var grow=Math.min(3,Math.floor(level/3));
   var need = mode==="pics" ? Math.min(W[t].length,4) : mode==="feed" ? 4+Math.floor(Math.random()*3) : 4+Math.floor(Math.random()*3)+grow;
-  var find = mode==="pics" ? "Find the pictures that start with "+N+"." : "Find the "+N+" balloons.";
-  var me=round={hunt:true,mode:mode,t:t,k:pk,need:need,left:need,done:false,word:W[t][0],find:find};
+  if(targets.length>1) need=Math.max(need,6);
+  var find = mode==="pics" ? "Find the pictures that start with "+N+"." : opt.friend ? "Can you find all the "+N+" balloons?" : "Find the "+N+" balloons.";
+  var findLines=[find];
+  if(targets.length>1) findLines.push("And the "+targets[1].toUpperCase()+" balloons.");
+  var me=round={hunt:true,mode:mode,t:t,targets:targets,k:pk,need:need,left:need,done:false,word:W[t][0],find:find,findLines:findLines,friend:opt.friend||null};
   var intro={drift:"Sticker time!",rise:"Up, up and away!",feed:"Feeding time!",pics:"Picture time!"}[mode];
   if(stopRun) intro="";                 /* on the map, Hoot has already introduced the stop */
+  var introLines=opt.intro||(intro?[intro]:[]);
   drawStars();
   var ws=$("wordShow"); ws.textContent=""; ws.hidden=mode!=="pics"; ws.style.minHeight=mode==="pics"?"84px":"";   /* room kept for the word */
-  setHint(both&&mode!=="pics"?N+" "+t:show1(t,pk==="L"));
+  setHint(targets.length>1 ? targets.map(function(l){ return show1(l,pk==="L"); }).join(" ")
+        : opt.food ? opt.food[1]+" "+show1(t,pk==="L") : both&&mode!=="pics"?N+" "+t:show1(t,pk==="L"));
   var cnt=$("count"); cnt.textContent=String(need); cnt.hidden=false;
-  $("promptText").textContent=(intro?intro+" ":"")+"You need "+NUMW[need]+". "+find;
+  $("promptText").textContent=introLines.concat(["You need "+NUMW[need]+"."]).concat(findLines).join(" ");
   var sl=$("slots"); sl.textContent=""; sl.hidden=false;       /* one empty spot for each balloon she must collect */
   for(var q=0;q<need;q++){ var dot=document.createElement("i"); dot.style.animationDelay=(0.9+q*0.22)+"s"; sl.appendChild(dot); }
   var f=$("field"); f.textContent=""; f.removeAttribute("style"); f.className="field hunt";
@@ -874,7 +932,7 @@ function startHunt(force){
     return o;
   }
   function running(){ return round===me&&$("play").classList.contains("on"); }
-  say((intro?[intro]:[]).concat(["You need "+NUMW[need]+".",find]));
+  say(introLines.concat(["You need "+NUMW[need]+"."]).concat(findLines));
   warm(NUMW.slice(1,need+1).map(function(x){ return x+"!"; }));
 
   if(mode==="rise"){
@@ -896,7 +954,7 @@ function startHunt(force){
         var isT=sinceT>=5||(sinceT>=1&&Math.random()<.3); sinceT=isT?0:sinceT+1;
         var d; do{ d=pick(pool); }while(d===lastD&&pool.length>1);
         if(!isT) lastD=d;
-        var o=make(isT?t:d,made++,(lane+.5)*Wd/lanes-fw/2,Hd);
+        var o=make(isT?pick(targets):d,made++,(lane+.5)*Wd/lanes-fw/2,Hd);
         o.vy=-(56+fast+Math.random()*20);
         if(laneLast[lane]&&laneLast[lane].y>-fh) o.vy=Math.max(o.vy,laneLast[lane].vy);   /* never catches the one ahead */
         laneLast[lane]=o;
@@ -918,14 +976,14 @@ function startHunt(force){
     others.forEach(function(l){ cells.push({c:l,w:wordFor(l,t)}); });
   } else {
     var extra = mode==="feed" ? Math.min(14-need,6+grow) : Math.min(20-need,7+Math.floor(Math.random()*3)+Math.min(6,level));
-    for(i=0;i<need;i++) cells.push({c:t});
+    for(i=0;i<need;i++) cells.push({c:targets[i%targets.length]});
     for(i=0;i<extra;i++) cells.push({c:pool[i%pool.length]});
   }
   shuffle(cells);
   var n=cells.length, areaH=Hd;
   if(mode==="feed"){
     areaH=Math.max(160,Hd-150);
-    var pet=document.createElement("div"); pet.className="animal"; pet.textContent=nextSticker(); f.appendChild(pet);
+    var pet=document.createElement("div"); pet.className="animal"; pet.textContent=opt.friend?opt.friend.e:nextSticker(); f.appendChild(pet);
     me.fx=function(o){                      /* the balloon flies down to the animal, who gobbles it */
       var px=Wd/2-fw/2, py=Hd-120;
       o.el.className="floater fed";
@@ -977,14 +1035,14 @@ function startHunt(force){
 function huntTap(c,btn,o){
   if(!round||!round.hunt||round.done) return;
   var pics=round.mode==="pics";
-  if(c!==round.t){
+  if(round.targets.indexOf(c)<0){
     btn.classList.add("wrong"); btn.disabled=true; btn.style.opacity=".3"; sfxMiss();
     if(pics){
       showWord(c,o.word);
       say([o.word[0]+" starts with "+c.toUpperCase()+".",round.find]);
     } else {
       var m=S.mix[round.t]||(S.mix[round.t]={}); m[c]=(m[c]||0)+1; save();
-      say(["That is "+c.toUpperCase()+".",round.find]);
+      say(["That is "+c.toUpperCase()+"."].concat(round.friend?["Find the "+round.t.toUpperCase()+" balloons."]:round.findLines));
     }
     return;
   }
@@ -1001,7 +1059,8 @@ function huntTap(c,btn,o){
     round.done=true;
     var wait=round.mode==="feed"?600:0;
     if(stopRun){                  /* a map stop: back to the map, no sticker */
-      setTimeout(function(){ say(line.concat([praiseLine()]),endStop); },wait);
+      var thanks=round.friend?["Yum! Thank you!","Can I come with you?"]:[praiseLine()];
+      setTimeout(function(){ say(line.concat(thanks),endStop); },wait);
       return;
     }
     S.huntDone=S.stars; S.won.push(nextSticker()); delete S.next; save();
@@ -1150,7 +1209,7 @@ $("goPlay").addEventListener("click",function(){ show("play"); greetNext=true; n
 $("goLearn").addEventListener("click",function(){ show("learn"); meetIdx={}; drawTiles(); say(["Tap a letter."]); });
 $("goGrown").addEventListener("click",function(){ resetArmed=false; lettersArmed=false; removeArmed=false; $("removePlayer").textContent="Remove this player"; $("reset").textContent="Erase everything"; $("resetLetters").textContent="Reset letter progress, keep stickers"; show("grown"); drawGrown(); });
 [].forEach.call(document.querySelectorAll(".home-btn"),function(b){ b.addEventListener("click",function(){
-  if(stopRun){ var cb=stopRun.onDone; stopRun=null; round=null; show("none"); cb(false); return; }   /* leaving a map stop early */
+  if(stopRun){ var cb=stopRun.onDone; stopRun=null; round=null; hush(); setSpeaker("audio/","🦉"); show("none"); cb(false); return; }   /* leaving a map stop early */
   round=null; show("home");
 }); });
 
@@ -1167,7 +1226,7 @@ function afterRight(){
   if(stopRun&&stopRun.phase==="ask"){
     stopRun.got++;
     if(stopRun.got>=stopRun.need){
-      if(stopRun.kind==="big"){ stopRun.phase="hunt"; startHunt("drift"); return; }
+      if(stopRun.kind==="big"){ stopRun.phase="hunt"; startHunt("drift",{two:true}); return; }
       endStop(); return;
     }
   }
@@ -1175,15 +1234,27 @@ function afterRight(){
 }
 function endStop(){
   if(!stopRun) return;
-  var cb=stopRun.onDone; stopRun=null; round=null; hush(); show("none"); cb(true);
+  var cb=stopRun.onDone; stopRun=null; round=null; hush(); setSpeaker("audio/","🦉"); show("none"); cb(true);
 }
 function knownCaps(){ return ORDER.filter(function(l){ var p=peek(l,"U"); return p.n>0&&p.s>=3; }); }
 window.LB={
   getAC:getAC, hush:hush, pop:sfxPop, knownCaps:knownCaps, name:function(){ return nameOk?cleanName(S.name):""; },
   player:function(){ return players.cur; },
-  startStop:function(kind,onDone){
+  music:music, musicOn:musicOn, isMusicOn:function(){ return MUS.on; }, duck:duck,
+  word:function(l){ return W[l][0]; },
+  met:function(l){ return peek(l,primary()).n>0; },
+  sayLetter:function(l){ var w=W[l][0]; say(l==="x"?["X.","Like the end of fox."]:[l.toUpperCase()+" is for "+w[0]+"."]); },
+  /* opts.friend = {id, e (picture), name, food: [word, picture]}: the friend asks for help and speaks instead of Hoot */
+  startStop:function(kind,onDone,opts){
+    opts=opts||{};
     stopRun={kind:kind,got:0,need:kind==="big"?5:3,phase:(kind==="three"||kind==="big")?"ask":"hunt",onDone:onDone};
     show("play");
+    if(opts.friend){
+      var fr=opts.friend, food=fr.food, L=food[0].charAt(0), F=food[0].charAt(0).toUpperCase()+food[0].slice(1);
+      setSpeaker("audio-"+fr.id+"/",fr.e);
+      startHunt("feed",{letter:L,friend:fr,food:food,intro:["Hi! I'm "+fr.name+".","I'm so hungry!","I love "+food[0]+"!",F+" starts with "+L.toUpperCase()+"."]});
+      return;
+    }
     if(stopRun.phase==="ask") newRound(); else startHunt(kind);
   }
 };

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choose Hoot's voice</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d2f5e;--sky:#bfe6ff;--sun:#ffc93c;--card:#fff;--font:"Fredoka","Trebuchet MS",sans-serif}
+body{margin:0;background:var(--sky);color:var(--ink);font-family:var(--font);padding:18px}
+h1{font-size:30px;margin:0 0 6px}
+p{font-size:18px;max-width:60ch;margin:0 0 16px}
+.list{display:flex;flex-wrap:wrap}
+.card{background:var(--card);border-radius:20px;padding:14px 16px;margin:0 12px 12px 0;width:260px;box-shadow:0 4px 0 rgba(29,47,94,.15)}
+.card h2{margin:0 0 8px;font-size:22px}
+.card button{font:600 17px var(--font);background:var(--sun);border:0;border-radius:12px;padding:9px 12px;margin:0 6px 6px 0;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>🦉 Choose Hoot's voice</h1>
+<p>Each voice says the same two lines. Tell me the name of the one you like best, and I will re-record Hoot with it. "George" is the voice he has now.</p>
+<div class="list" id="list"></div>
+<script>
+var V=[["george","George (now)"],["george-deeper","George, deeper and slower"],["fable","Fable"],["lewis","Lewis"],["puck","Puck"],["santa","Santa"],["michael","Michael"],["fenrir","Fenrir"],["echo","Echo"],["liam","Liam"]];
+var cur=null;
+V.forEach(function(v){
+  var c=document.createElement("div"); c.className="card";
+  var h=document.createElement("h2"); h.textContent=v[1]; c.appendChild(h);
+  ["Windmill line","Letter line"].forEach(function(lab,i){
+    var b=document.createElement("button"); b.textContent="▶ "+lab;
+    b.addEventListener("click",function(){ if(cur) cur.pause(); cur=new Audio(v[0]+"-"+(i+1)+".mp3"); cur.play(); });
+    c.appendChild(b);
+  });
+  document.getElementById("list").appendChild(c);
+});
+</script>
+</body>
+</html>
