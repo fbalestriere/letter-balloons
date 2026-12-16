@@ -3,7 +3,7 @@
 (function(){
 "use strict";
 if(location.hash!=="#adventure"||!window.LB) return;
-var OWL={"hello": {"text": "Hello, friend! I am Hoot, the wise old owl.", "t": [0.0, 0.6, 1.191, 1.386, 1.606, 2.011, 2.256, 2.696, 2.941], "d": 3.598}, "choose": {"text": "Who will ride the balloon with you? Tap a friend.", "t": [0.0, 0.186, 0.391, 0.725, 0.911, 1.302, 1.507, 1.999, 2.3, 2.538], "d": 3.068}, "welcome": {"text": "Welcome to Sunny Meadow! The animals need help getting ready for the Big Letter Festival.", "t": [0.0, 0.574, 0.758, 1.148, 1.786, 1.992, 2.566, 2.793, 3.02, 3.452, 3.842, 4.047, 4.253, 4.458, 4.87], "d": 5.818}, "tap": {"text": "Tap the glowing spot to start.", "t": [0.0, 0.249, 0.499, 1.023, 1.299, 1.522], "d": 2.242}, "done1": {"text": "Well done! Your path is open. Tap the next spot.", "t": [0.0, 0.248, 0.901, 1.149, 1.398, 1.599, 2.252, 2.477, 2.702, 2.951], "d": 3.57}, "done2": {"text": "Wonderful! On we go.", "t": [0.0, 0.871, 1.174, 1.477], "d": 1.919}, "back": {"text": "That is all right. Tap the glowing spot when you are ready.", "t": [0.0, 0.27, 0.489, 0.734, 1.356, 1.556, 1.756, 2.178, 2.399, 2.62, 2.82, 3.158], "d": 3.538}, "chest": {"text": "A treasure chest! You found a new flag for your balloon.", "t": [0.0, 0.163, 0.759, 1.411, 1.646, 1.93, 2.117, 2.352, 2.611, 2.847, 3.106], "d": 3.601}, "big": {"text": "This is the Windmill. It is a bigger challenge. You can do it!", "t": [0.0, 0.3, 0.544, 0.816, 1.694, 1.861, 2.029, 2.177, 2.551, 3.441, 3.649, 3.857, 4.044], "d": 4.366}, "gate": {"text": "The Festival Gate! When you know thirteen big letters, the gate will open.", "t": [0.0, 0.2, 0.78, 1.519, 1.749, 1.958, 2.188, 2.648, 2.857, 3.593, 3.801, 4.173, 4.401], "d": 4.907}, "practice": {"text": "Let's practice some more letters together.", "t": [0.0, 0.218, 0.791, 1.145, 1.499, 1.915], "d": 2.611}, "open": {"text": "You know thirteen big letters! The Festival Gate is open.", "t": [0.0, 0.229, 0.483, 0.989, 1.219, 1.954, 2.184, 2.849, 3.26, 3.466], "d": 4.267}, "fork": {"text": "The path splits here. Which way shall we go? Tap one.", "t": [0.0, 0.22, 0.464, 0.752, 1.421, 1.736, 1.997, 2.312, 2.546, 3.002, 3.309], "d": 3.829}, "book": {"text": "A new page is filled in your Alphabet Book.", "t": [0.0, 0.181, 0.409, 0.817, 1.022, 1.477, 1.682, 1.933, 2.593], "d": 3.234}, "i_three": {"text": "Three right! Answer three questions to open the path.", "t": [0.0, 0.372, 1.064, 1.523, 1.8, 2.33, 2.536, 2.947, 3.176], "d": 3.644}, "i_drift": {"text": "Balloon collector! Find all the balloons with the right letter.", "t": [0.0, 0.457, 1.348, 1.587, 1.804, 2.021, 2.501, 2.74, 2.957, 3.219], "d": 4.025}, "i_rise": {"text": "Up and away! Catch the right balloons as they float by.", "t": [0.0, 0.22, 0.466, 1.178, 1.475, 1.721, 2.017, 2.56, 2.78, 3.051, 3.348], "d": 3.968}, "i_feed": {"text": "A hungry friend needs your help! Feed them the right balloons.", "t": [0.0, 0.201, 0.709, 1.041, 1.347, 1.627, 2.417, 2.708, 2.998, 3.261, 3.579], "d": 4.16}, "finale": {"text": "You finished Sunny Meadow! The meadow flowers are ready for the festival, and your friends are having a parade.", "t": [0.0, 0.196, 0.762, 1.133, 1.741, 1.936, 2.327, 2.739, 3.07, 3.441, 3.636, 3.832, 4.507, 4.702, 4.918, 5.195, 5.525, 5.916, 6.072], "d": 6.963}, "again": {"text": "Tap the balloon to play Sunny Meadow again.", "t": [0.0, 0.229, 0.458, 0.94, 1.145, 1.398, 1.833, 2.291], "d": 3.106}, "c_unicorn": {"text": "Unicorn! Unicorn starts with U.", "t": [0.0, 1.116, 1.893, 2.257, 2.564], "d": 2.911}, "c_dragon": {"text": "Dragon! Dragon starts with D.", "t": [0.0, 0.82, 1.404, 1.786, 2.108], "d": 2.465}, "c_dinosaur": {"text": "Dinosaur! Dinosaur starts with D.", "t": [0.0, 1.123, 1.92, 2.281, 2.585], "d": 2.934}, "c_puppy": {"text": "Puppy! Puppy starts with P.", "t": [0.0, 0.68, 1.11, 1.407, 1.657], "d": 2.087}, "c_kitty": {"text": "Kitty! Kitty starts with K.", "t": [0.0, 0.698, 1.139, 1.444, 1.701], "d": 2.142}, "c_lion": {"text": "Lion! Lion starts with L.", "t": [0.0, 0.703, 1.052, 1.467, 1.817], "d": 2.201}, "c_monkey": {"text": "Monkey! Monkey starts with M.", "t": [0.0, 0.723, 1.269, 1.628, 1.929], "d": 2.274}, "c_shark": {"text": "Shark! Shark starts with S.", "t": [0.0, 0.55, 0.918, 1.317, 1.653], "d": 2.059}, "f_bear": {"text": "You found a new friend! Bear is coming on our trip.", "t": [0.0, 0.227, 0.5, 0.68, 0.906, 1.453, 1.703, 1.906, 2.359, 2.562, 2.789], "d": 3.431}, "f_cat": {"text": "You found a new friend! Cat is coming on our trip.", "t": [0.0, 0.225, 0.497, 0.675, 0.9, 1.443, 1.668, 1.87, 2.32, 2.522, 2.747], "d": 3.384}, "f_frog": {"text": "You found a new friend! Frog is coming on our trip.", "t": [0.0, 0.237, 0.522, 0.71, 0.946, 1.517, 1.778, 1.99, 2.463, 2.676, 2.912], "d": 3.582}, "k_a": {"text": "You know the letter A!", "t": [0.0, 0.245, 0.516, 0.762, 1.253], "d": 1.718}, "k_b": {"text": "You know the letter B!", "t": [0.0, 0.276, 0.58, 0.856, 1.407], "d": 1.755}, "k_c": {"text": "You know the letter C!", "t": [0.0, 0.277, 0.584, 0.861, 1.416], "d": 1.636}, "k_d": {"text": "You know the letter D!", "t": [0.0, 0.271, 0.57, 0.841, 1.382], "d": 1.733}, "k_e": {"text": "You know the letter E!", "t": [0.0, 0.228, 0.48, 0.708, 1.164], "d": 1.728}, "k_f": {"text": "You know the letter F!", "t": [0.0, 0.269, 0.567, 0.836, 1.375], "d": 1.715}, "k_g": {"text": "You know the letter G!", "t": [0.0, 0.284, 0.598, 0.882, 1.45], "d": 1.812}, "k_h": {"text": "You know the letter H!", "t": [0.0, 0.287, 0.603, 0.89, 1.464], "d": 1.692}, "k_i": {"text": "You know the letter I!", "t": [0.0, 0.28, 0.59, 0.87, 1.431], "d": 1.654}, "k_j": {"text": "You know the letter J!", "t": [0.0, 0.295, 0.621, 0.916, 1.507], "d": 1.864}, "k_k": {"text": "You know the letter K!", "t": [0.0, 0.291, 0.612, 0.903, 1.485], "d": 1.716}, "k_l": {"text": "You know the letter L!", "t": [0.0, 0.263, 0.554, 0.817, 1.344], "d": 1.684}, "k_m": {"text": "You know the letter M!", "t": [0.0, 0.264, 0.555, 0.819, 1.348], "d": 1.848}, "k_n": {"text": "You know the letter N!", "t": [0.0, 0.255, 0.537, 0.793, 1.303], "d": 1.788}, "k_o": {"text": "You know the letter O!", "t": [0.0, 0.241, 0.507, 0.749, 1.231], "d": 1.689}, "k_p": {"text": "You know the letter P!", "t": [0.0, 0.263, 0.553, 0.816, 1.342], "d": 1.679}, "k_q": {"text": "You know the letter Q!", "t": [0.0, 0.277, 0.582, 0.858, 1.411], "d": 1.752}, "k_r": {"text": "You know the letter R!", "t": [0.0, 0.287, 0.604, 0.891, 1.466], "d": 1.694}, "k_s": {"text": "You know the letter S!", "t": [0.0, 0.291, 0.613, 0.904, 1.487], "d": 1.718}, "k_t": {"text": "You know the letter T!", "t": [0.0, 0.299, 0.629, 0.928, 1.526], "d": 1.763}, "k_u": {"text": "You know the letter U!", "t": [0.0, 0.29, 0.609, 0.899, 1.479], "d": 1.708}, "k_v": {"text": "You know the letter V!", "t": [0.0, 0.279, 0.586, 0.865, 1.422], "d": 1.765}, "k_w": {"text": "You know the letter W!", "t": [0.0, 0.306, 0.645, 0.951, 1.564], "d": 2.284}, "k_x": {"text": "You know the letter X!", "t": [0.0, 0.283, 0.595, 0.878, 1.444], "d": 1.668}, "k_y": {"text": "You know the letter Y!", "t": [0.0, 0.287, 0.604, 0.892, 1.466], "d": 1.694}, "k_z": {"text": "You know the letter Z!", "t": [0.0, 0.274, 0.576, 0.849, 1.397], "d": 1.738}};
+var OWL={"hello": {"text": "Hi there! I'm Hoot.", "t": [0.0, 0.21, 0.913, 1.124], "d": 1.641}, "choose": {"text": "Who wants to come on an adventure with us? Tap a friend!", "t": [0.0, 0.178, 0.393, 0.552, 0.871, 1.031, 1.191, 1.847, 2.044, 2.541, 2.845, 3.085], "d": 3.61}, "welcomeback": {"text": "Welcome back! Tap the shiny spot, and let's keep going.", "t": [0.0, 0.576, 1.177, 1.437, 1.698, 2.192, 2.672, 2.967, 3.293, 3.619], "d": 3.975}, "welcome": {"text": "This is Sunny Meadow. Our animal friends are getting ready for the Big Letter Festival, and they need our help!", "t": [0.0, 0.265, 0.481, 0.938, 1.876, 2.057, 2.543, 2.799, 3.104, 3.484, 3.827, 4.008, 4.189, 4.37, 4.731, 5.632, 5.84, 6.069, 6.299, 6.507], "d": 7.011}, "tap": {"text": "See the shiny spot? Tap it, and let's go!", "t": [0.0, 0.249, 0.499, 0.972, 1.523, 1.772, 2.134, 2.383, 2.658], "d": 3.157}, "done1": {"text": "You did it! Let's see what's next.", "t": [0.0, 0.207, 0.414, 0.788, 1.146, 1.47, 1.861], "d": 2.219}, "done2": {"text": "Great job! Off we go.", "t": [0.0, 0.518, 1.157, 1.46, 1.731], "d": 2.133}, "back": {"text": "That's okay. Tap the shiny spot when you're ready.", "t": [0.0, 0.373, 1.232, 1.449, 1.666, 2.077, 2.316, 2.555, 2.966], "d": 3.377}, "chest": {"text": "Ooh, a present! It's a new flag for your balloon.", "t": [0.0, 0.358, 0.541, 1.28, 1.511, 1.693, 1.924, 2.178, 2.409, 2.663], "d": 3.403}, "big": {"text": "Whoa, it's the big windmill! This one is a little harder. I know you can do it!", "t": [0.0, 0.352, 0.565, 0.778, 0.991, 1.696, 1.931, 2.291, 2.482, 2.651, 3.076, 3.737, 3.906, 4.141, 4.354, 4.567, 4.758], "d": 5.184}, "gate": {"text": "Here's the Festival Gate. It opens when you know thirteen big letters.", "t": [0.0, 0.429, 0.655, 1.311, 1.966, 2.169, 2.598, 2.847, 3.074, 3.323, 3.823, 4.049], "d": 4.774}, "practice": {"text": "Let's practice a few more letters together.", "t": [0.0, 0.238, 0.864, 1.035, 1.251, 1.638, 2.092], "d": 2.718}, "open": {"text": "You know thirteen big letters! Look, the gate is opening!", "t": [0.0, 0.252, 0.531, 1.088, 1.34, 2.178, 2.624, 2.825, 3.186, 3.367], "d": 3.93}, "fork": {"text": "Hmm, the path splits. Which way should we go?", "t": [0.0, 0.405, 0.665, 0.953, 1.582, 1.897, 2.158, 2.5, 2.733], "d": 3.255}, "book": {"text": "That's a new page in your Alphabet Book!", "t": [0.0, 0.286, 0.474, 0.71, 1.135, 1.347, 1.609, 2.295], "d": 2.966}, "i_three": {"text": "Let's answer three questions!", "t": [0.0, 0.336, 0.945, 1.313], "d": 2.14}, "i_drift": {"text": "Let's collect some balloons!", "t": [0.0, 0.273, 0.794, 1.238], "d": 1.906}, "i_rise": {"text": "The balloons are floating up! Catch the right ones.", "t": [0.0, 0.204, 0.656, 1.001, 1.452, 2.089, 2.384, 2.628, 2.923], "d": 3.362}, "i_feed": {"text": "Somebody's hungry! Let's feed them the right balloons.", "t": [0.0, 0.774, 1.509, 1.772, 2.036, 2.299, 2.538, 2.826], "d": 3.479}, "finale": {"text": "You finished Sunny Meadow! The flowers are ready for the festival. Let's have a parade!", "t": [0.0, 0.187, 0.727, 1.081, 1.795, 1.976, 2.357, 2.662, 3.006, 3.187, 3.368, 4.232, 4.435, 4.765, 4.91], "d": 5.543}, "again": {"text": "Pop the balloon to play again.", "t": [0.0, 0.243, 0.486, 0.997, 1.215, 1.483], "d": 2.213}, "restart": {"text": "Okay! Let's start Sunny Meadow from the beginning.", "t": [0.0, 0.826, 1.051, 1.296, 1.682, 2.089, 2.314, 2.517], "d": 3.128}, "c_unicorn": {"text": "Unicorn! Ooh, here's something fun. Unicorn starts with the letter U!", "t": [0.0, 0.988, 1.557, 1.901, 2.446, 3.013, 3.621, 3.906, 4.146, 4.364, 4.799], "d": 5.1}, "c_dragon": {"text": "Dragon! Ooh, here's something fun. Dragon starts with the letter D!", "t": [0.0, 0.67, 1.006, 1.415, 2.063, 2.518, 2.95, 3.233, 3.471, 3.687, 4.119], "d": 4.658}, "c_dinosaur": {"text": "Dinosaur! Ooh, here's something fun. Dinosaur starts with the letter D!", "t": [0.0, 0.986, 1.558, 1.91, 2.467, 3.066, 3.717, 4.012, 4.26, 4.485, 4.935], "d": 5.253}, "c_puppy": {"text": "Puppy! Ooh, here's something fun. Puppy starts with the letter P!", "t": [0.0, 0.619, 0.939, 1.33, 1.949, 2.383, 2.775, 3.045, 3.273, 3.479, 3.892], "d": 4.283}, "c_kitty": {"text": "Kitty! Ooh, here's something fun. Kitty starts with the letter K!", "t": [0.0, 0.604, 0.917, 1.299, 1.903, 2.327, 2.709, 2.973, 3.195, 3.396, 3.799], "d": 4.181}, "c_lion": {"text": "Lion! Ooh, here's something fun. Lion starts with the letter L!", "t": [0.0, 0.518, 0.883, 1.328, 2.033, 2.527, 2.786, 3.093, 3.352, 3.587, 4.057], "d": 4.629}, "c_monkey": {"text": "Monkey! Ooh, here's something fun. Monkey starts with the letter M!", "t": [0.0, 0.664, 0.996, 1.401, 2.043, 2.493, 2.921, 3.201, 3.437, 3.651, 4.079], "d": 4.607}, "c_shark": {"text": "Shark! Ooh, here's something fun. Shark starts with the letter S!", "t": [0.0, 0.526, 0.879, 1.311, 1.994, 2.473, 2.747, 3.046, 3.297, 3.525, 3.98], "d": 4.412}, "f_bear": {"text": "Look who it is! Bear wants to come with us.", "t": [0.0, 0.329, 0.628, 0.896, 1.517, 1.765, 2.037, 2.238, 2.642, 2.89], "d": 3.091}, "f_cat": {"text": "Look who it is! Cat wants to come with us.", "t": [0.0, 0.34, 0.648, 0.924, 1.522, 1.744, 2.011, 2.209, 2.606, 2.85], "d": 3.049}, "f_frog": {"text": "Look who it is! Frog wants to come with us.", "t": [0.0, 0.316, 0.602, 0.859, 1.465, 1.721, 2.002, 2.211, 2.628, 2.884], "d": 3.093}, "k_a": {"text": "Guess what? You know the letter A!", "t": [0.0, 0.396, 0.952, 1.18, 1.43, 1.658, 2.112], "d": 2.292}, "k_b": {"text": "Guess what? You know the letter B!", "t": [0.0, 0.379, 0.923, 1.152, 1.406, 1.635, 2.094], "d": 2.276}, "k_c": {"text": "Guess what? You know the letter C!", "t": [0.0, 0.375, 0.926, 1.14, 1.377, 1.591, 2.02], "d": 2.322}, "k_d": {"text": "Guess what? You know the letter D!", "t": [0.0, 0.378, 0.921, 1.136, 1.374, 1.589, 2.019], "d": 2.314}, "k_e": {"text": "Guess what? You know the letter E!", "t": [0.0, 0.365, 0.896, 1.123, 1.374, 1.602, 2.056], "d": 2.36}, "k_f": {"text": "Guess what? You know the letter F!", "t": [0.0, 0.364, 0.9, 1.109, 1.339, 1.548, 1.965], "d": 2.273}, "k_g": {"text": "Guess what? You know the letter G!", "t": [0.0, 0.376, 0.946, 1.178, 1.434, 1.665, 2.129], "d": 2.437}, "k_h": {"text": "Guess what? You know the letter H!", "t": [0.0, 0.383, 0.951, 1.166, 1.403, 1.618, 2.048], "d": 2.341}, "k_i": {"text": "Guess what? You know the letter I!", "t": [0.0, 0.383, 0.928, 1.161, 1.419, 1.652, 2.118], "d": 2.302}, "k_j": {"text": "Guess what? You know the letter J!", "t": [0.0, 0.377, 0.945, 1.198, 1.477, 1.73, 2.235], "d": 2.436}, "k_k": {"text": "Guess what? You know the letter K!", "t": [0.0, 0.383, 0.927, 1.163, 1.423, 1.659, 2.131], "d": 2.318}, "k_l": {"text": "Guess what? You know the letter L!", "t": [0.0, 0.384, 0.928, 1.134, 1.361, 1.567, 1.979], "d": 2.283}, "k_m": {"text": "Guess what? You know the letter M!", "t": [0.0, 0.384, 0.927, 1.167, 1.432, 1.673, 2.153], "d": 2.344}, "k_n": {"text": "Guess what? You know the letter N!", "t": [0.0, 0.37, 0.902, 1.136, 1.393, 1.627, 2.094], "d": 2.279}, "k_o": {"text": "Guess what? You know the letter O!", "t": [0.0, 0.371, 0.902, 1.136, 1.394, 1.628, 2.095], "d": 2.281}, "k_p": {"text": "Guess what? You know the letter P!", "t": [0.0, 0.396, 0.952, 1.167, 1.405, 1.621, 2.053], "d": 2.345}, "k_q": {"text": "Guess what? You know the letter Q!", "t": [0.0, 0.38, 0.923, 1.152, 1.404, 1.632, 2.089], "d": 2.393}, "k_r": {"text": "Guess what? You know the letter R!", "t": [0.0, 0.384, 0.927, 1.142, 1.379, 1.594, 2.023], "d": 2.318}, "k_s": {"text": "Guess what? You know the letter S!", "t": [0.0, 0.335, 0.901, 1.138, 1.399, 1.636, 2.109], "d": 2.296}, "k_t": {"text": "Guess what? You know the letter T!", "t": [0.0, 0.362, 0.901, 1.126, 1.373, 1.597, 2.046], "d": 2.345}, "k_u": {"text": "Guess what? You know the letter U!", "t": [0.0, 0.379, 0.922, 1.141, 1.383, 1.602, 2.041], "d": 2.357}, "k_v": {"text": "Guess what? You know the letter V!", "t": [0.0, 0.39, 0.946, 1.164, 1.405, 1.623, 2.059], "d": 2.359}, "k_w": {"text": "Guess what? You know the letter W!", "t": [0.0, 0.381, 0.946, 1.215, 1.511, 1.78, 2.317], "d": 2.66}, "k_x": {"text": "Guess what? You know the letter X!", "t": [0.0, 0.336, 0.901, 1.134, 1.392, 1.625, 2.092], "d": 2.277}, "k_y": {"text": "Guess what? You know the letter Y!", "t": [0.0, 0.392, 0.947, 1.162, 1.4, 1.615, 2.046], "d": 2.344}, "k_z": {"text": "Guess what? You know the letter Z!", "t": [0.0, 0.374, 0.948, 1.167, 1.409, 1.628, 2.067], "d": 2.361}};
 var CHARS=[["🦄","Unicorn"],["🐉","Dragon"],["🦖","Dinosaur"],["🐶","Puppy"],["🐱","Kitty"],["🦁","Lion"],["🐵","Monkey"],["🦈","Shark"]];
 var GAMES={three:["⭐","three"],collect:["🎈","drift"],rise:["☁️","rise"],feed:["🍓","feed"],big:["🌾","big"]};
 var STOPS=[
@@ -27,42 +27,58 @@ var css=document.createElement("style");
 css.textContent='\
 #adv{position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;background:#8fd0fb;display:flex;flex-direction:column}\
 #adv[hidden]{display:none!important}\
-.a-top{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;flex:none;background:rgba(255,255,255,.55)}\
-.a-meter{display:flex;align-items:center;flex-wrap:wrap}\
+.a-top{display:flex;align-items:center;padding:8px 14px;flex:none;background:rgba(255,255,255,.55)}\
+.a-top>*+*{margin-left:12px}\
+.a-restart{flex:none;background:#fff;border-radius:16px;padding:8px 14px;font-size:17px;font-weight:600;box-shadow:0 3px 0 rgba(29,47,94,.15)}\
+.a-meter{display:flex;align-items:center;flex-wrap:wrap;flex:1}\
 .a-meter i{display:inline-flex;align-items:center;justify-content:center;width:26px;height:30px;margin:2px;border-radius:7px;border:2px dashed #9fb0d0;font:700 18px/1 var(--letters);font-style:normal;color:#fff}\
 .a-meter i.on{border:2px solid #23995a;background:#23995a}\
 .a-awards{display:flex;align-items:center;font-size:28px}.a-awards span{margin-left:6px}\
-.a-mapwrap{flex:1;min-height:0;display:flex}\
+.a-main{flex:1;min-height:0;display:flex}\
+.a-side{flex:none;width:250px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:10px 4px 12px 14px}\
+.a-think{position:relative;background:#fff;border-radius:28px;padding:14px 18px;font:700 23px/1.35 var(--letters);box-shadow:0 4px 0 rgba(29,47,94,.15);margin-bottom:34px}\
+.a-think:empty{visibility:hidden}\
+.a-think:before,.a-think:after{content:"";position:absolute;background:#fff;border-radius:50%}\
+.a-think:before{width:20px;height:20px;left:46px;bottom:-22px}.a-think:after{width:11px;height:11px;left:34px;bottom:-36px}\
+.a-think .w{color:#b4bfd6}.a-think .w.said{color:#1d2f5e}.a-think .w.now{color:#e5484d}\
+.a-owl{font-size:96px;line-height:1;flex:none}\
+.a-owl.talk{animation:abob .5s ease-in-out infinite}\
+@keyframes abob{50%{transform:translateY(-6px) rotate(-4deg)}}\
+.a-mapwrap{flex:1;min-width:0;min-height:0;display:flex;position:relative}\
 #a-map{width:100%;height:100%;display:block}\
+@media (orientation:portrait){\
+ .a-main{flex-direction:column}\
+ .a-side{width:auto;flex-direction:row-reverse;justify-content:flex-end;align-items:center;padding:6px 14px 12px}\
+ .a-think{flex:0 1 560px;margin:0 0 0 30px}\
+ .a-think:before{left:-18px;bottom:auto;top:50%}.a-think:after{left:-32px;bottom:auto;top:66%}\
+}\
 .stop{cursor:pointer}\
 .glow{animation:aglow 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}\
 @keyframes aglow{50%{transform:scale(1.18)}}\
-.a-owlbar{flex:none;display:flex;align-items:flex-end;padding:8px 14px 14px;height:150px}\
-.a-owl{font-size:84px;line-height:1;flex:none}\
-.a-owl.talk{animation:abob .5s ease-in-out infinite}\
-@keyframes abob{50%{transform:translateY(-6px) rotate(-4deg)}}\
-.a-think{position:relative;flex:1;margin-left:26px;margin-bottom:30px;background:#fff;border-radius:40px;padding:14px 22px;font:700 26px/1.35 var(--letters);box-shadow:0 5px 0 rgba(29,47,94,.15);min-height:72px}\
-.a-think:before,.a-think:after{content:"";position:absolute;background:#fff;border-radius:50%;box-shadow:0 3px 0 rgba(29,47,94,.15)}\
-.a-think:before{width:22px;height:22px;left:-20px;bottom:6px}.a-think:after{width:12px;height:12px;left:-36px;bottom:-4px}\
-.a-think .w{color:#b4bfd6}.a-think .w.said{color:#1d2f5e}.a-think .w.now{color:#e5484d}\
-.a-cover{position:absolute;top:0;left:0;right:0;bottom:150px;display:flex;align-items:center;justify-content:center;flex-direction:column;background:rgba(143,208,251,.92);z-index:2}\
+.a-cover{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:rgba(143,208,251,.94);z-index:2}\
 .a-cover[hidden]{display:none!important}\
-.a-begin{font-size:140px;line-height:1;animation:aglow 1.2s ease-in-out infinite}\
+.a-title{font-size:52px;font-weight:700;margin:0 0 6px;text-align:center}\
+.a-title span{color:#e5484d}\
+.a-popwrap{position:relative}\
+.a-begin{font-size:150px;line-height:1;animation:aglow 1.2s ease-in-out infinite}\
+.a-begin.popped{animation:apop .35s forwards}\
+@keyframes apop{50%{transform:scale(1.35)}100%{transform:scale(0);opacity:0}}\
+.a-hand{position:absolute;right:-30px;bottom:-14px;font-size:64px;animation:apoke 1.2s ease-in-out infinite;pointer-events:none}\
+@keyframes apoke{0%,100%{transform:translate(14px,14px)}50%{transform:translate(0,0)}}\
 .a-pick{display:flex;flex-wrap:wrap;justify-content:center;max-width:520px}\
 .a-pick button{font-size:58px;width:100px;height:100px;margin:8px;border-radius:26px;background:#fff;box-shadow:0 5px 0 rgba(29,47,94,.15)}\
 .a-parade{font-size:70px;white-space:nowrap;animation:amarch 7s linear infinite}\
-@keyframes amarch{from{transform:translateX(70vw)}to{transform:translateX(-70vw)}}\
-.a-small{position:absolute;right:10px;bottom:6px;font-size:13px;color:#6b7aa3;text-decoration:underline;z-index:3}\
-@media (prefers-reduced-motion:reduce){.glow,.a-owl.talk,.a-begin,.a-parade{animation:none}}';
+@keyframes amarch{from{transform:translateX(60vw)}to{transform:translateX(-60vw)}}\
+@media (prefers-reduced-motion:reduce){.glow,.a-owl.talk,.a-begin,.a-parade,.a-hand{animation:none}}';
 document.head.appendChild(css);
 var box=document.createElement("div"); box.id="adv";
-box.innerHTML='<div class="a-top"><div class="a-meter" id="a-meter"></div><div class="a-awards" id="a-awards"></div></div>'+
- '<div class="a-mapwrap"><svg id="a-map" viewBox="0 0 1000 720" preserveAspectRatio="xMidYMid meet" aria-label="Sunny Meadow map"></svg></div>'+
- '<div class="a-owlbar"><button class="a-owl" id="a-owl" aria-label="Hear Hoot again">🦉</button><div class="a-think" id="a-think"></div></div>'+
- '<div class="a-cover" id="a-begin"><button class="a-begin" id="a-beginBtn" aria-label="Begin">🎈</button></div>'+
+box.innerHTML='<div class="a-top"><button class="a-restart" id="a-reset">↺ Restart</button><div class="a-meter" id="a-meter"></div><div class="a-awards" id="a-awards"></div></div>'+
+ '<div class="a-main"><div class="a-side"><div class="a-think" id="a-think"></div><button class="a-owl" id="a-owl" aria-label="Hear Hoot again">🦉</button></div>'+
+ '<div class="a-mapwrap"><svg id="a-map" viewBox="0 0 1000 720" preserveAspectRatio="xMidYMid meet" aria-label="Sunny Meadow map"></svg>'+
+ '<div class="a-cover" id="a-begin"><p class="a-title"><span>Letter</span> Adventure</p><div class="a-popwrap"><button class="a-begin" id="a-beginBtn" aria-label="Pop the balloon to start">🎈</button><span class="a-hand" aria-hidden="true">👆</span></div></div>'+
  '<div class="a-cover" id="a-pickBox" hidden><div class="a-pick" id="a-pick"></div></div>'+
- '<div class="a-cover" id="a-finale" hidden><div class="a-parade" id="a-parade"></div><button class="a-begin" id="a-againBtn" aria-label="Play this land again">🎈</button></div>'+
- '<button class="a-small" id="a-reset">Start the map over</button>';
+ '<div class="a-cover" id="a-finale" hidden><div class="a-parade" id="a-parade"></div><div class="a-popwrap"><button class="a-begin" id="a-againBtn" aria-label="Play this land again">🎈</button><span class="a-hand" aria-hidden="true">👆</span></div></div>'+
+ '</div></div>';
 document.body.appendChild(box);
 [].forEach.call(document.querySelectorAll(".screen"),function(s){ s.classList.remove("on"); });
 
@@ -84,16 +100,17 @@ function load(key,cb){
   x.onload=function(){ try{ a.decodeAudioData(x.response,function(b){ bufs[key]=b; cb(b); },function(){ bufs[key]=null; cb(null); }); }catch(e){ cb(null); } };
   x.onerror=function(){ cb(null); }; x.send();
 }
-function stopOwl(){ owlToken++; if(cur){ try{ cur.onended=null; cur.stop(0); }catch(e){} cur=null; } $("a-owl").classList.remove("talk"); }
+var talking=false, curDone=null;
+function stopOwl(){ owlToken++; talking=false; curDone=null; if(cur){ try{ cur.onended=null; cur.stop(0); }catch(e){} cur=null; } $("a-owl").classList.remove("talk"); }
 var lastKeys=[];
 function hoot(keys,done){
   stopOwl(); LB.hush();
   var my=++owlToken, i=0, ac=LB.getAC();
-  lastKeys=keys;
+  lastKeys=keys; talking=true; curDone=done||null;
   $("a-owl").classList.add("talk");
   function next(){
     if(my!==owlToken) return;
-    if(i>=keys.length){ $("a-owl").classList.remove("talk"); if(done) done(); return; }
+    if(i>=keys.length){ talking=false; curDone=null; $("a-owl").classList.remove("talk"); if(done) done(); return; }
     var key=keys[i++], line=OWL[key], bx=$("a-think"); bx.textContent="";
     if(!line){ next(); return; }
     var words=line.text.split(" ");
@@ -106,13 +123,21 @@ function hoot(keys,done){
         if(my!==owlToken) return;
         var t=buf?ac.currentTime-start:(Date.now()-t0)/1000;
         for(var j=0;j<spans.length;j++){ var a=line.t[j], b=j+1<line.t.length?line.t[j+1]:dur; spans[j].className="w"+(t>=b?" said":t>=a?" now":""); }
-        if(t<dur+0.05) requestAnimationFrame(tick); else { spans.forEach(function(s){ s.className="w said"; }); setTimeout(next,450); }
+        if(t<dur+0.05) requestAnimationFrame(tick); else { spans.forEach(function(s){ s.className="w said"; }); setTimeout(next,350); }
       })();
     });
   }
   next();
 }
-$("a-owl").addEventListener("click",function(){ LB.getAC(); if(lastKeys.length) hoot(lastKeys); });
+$("a-owl").addEventListener("click",function(){
+  LB.getAC();
+  if(talking){                                   /* tapping Hoot while he talks skips to the end */
+    var d=curDone; stopOwl();
+    [].forEach.call($("a-think").querySelectorAll(".w"),function(s){ s.className="w said"; });
+    if(d) d(); return;
+  }
+  if(lastKeys.length) hoot(lastKeys);
+});
 
 /* ---------- drawing the land ---------- */
 var svg, seed=7;
@@ -202,10 +227,19 @@ function drawStops(){
     g.addEventListener("click",function(){ tapStop(i); });
   });
   var me=STOPS[P.at];
-  var av=el("g",{id:"a-avatar",transform:"translate("+me.x+","+(me.y-40)+")"},layer);
-  el("ellipse",{cx:0,cy:40,rx:20,ry:6,fill:"rgba(0,0,0,.2)"},av);
-  el("circle",{r:26,fill:"#fff",stroke:"#1d2f5e","stroke-width":3},av);
-  el("text",{x:0,y:11,"font-size":32,"text-anchor":"middle"},av).textContent=P.char||"🦄";
+  var fl=el("g",{id:"a-friends"},layer);
+  P.friends.forEach(function(f){
+    var fg=el("g",{},fl);
+    el("ellipse",{cx:0,cy:4,rx:12,ry:4,fill:"rgba(0,0,0,.2)"},fg);
+    el("text",{x:0,y:0,"font-size":30,"text-anchor":"middle"},fg).textContent=f;
+  });
+  var av=el("g",{id:"a-avatar"},layer);
+  el("ellipse",{cx:0,cy:6,rx:22,ry:7,fill:"rgba(0,0,0,.25)"},av);
+  var body=el("g",{},av);
+  el("text",{x:0,y:0,"font-size":56,"text-anchor":"middle"},body).textContent=P.char||"🦄";
+  if(!window.matchMedia||!matchMedia("(prefers-reduced-motion: reduce)").matches)
+    el("animateTransform",{attributeName:"transform",type:"translate",values:"0 0;0 -5;0 0",dur:"1.6s",repeatCount:"indefinite"},body);
+  place(me.x,me.y,backPath(P.at));
   drawTop();
 }
 function drawTop(){
@@ -217,13 +251,33 @@ function drawTop(){
   for(var j=0;j<P.flags;j++){ var s2=document.createElement("span"); s2.textContent="🚩"; a.appendChild(s2); }
 }
 
+/* where the character stands, and the trail of friends walking behind */
+function before(i){ var b=-1; STOPS.forEach(function(s,j){ if(s.n.indexOf(i)>=0&&P.done[j]&&b<0) b=j; }); return b; }
+function backPath(i){ var pts=[[STOPS[i].x,STOPS[i].y]], k=i; for(var n=0;n<5;n++){ k=before(k); if(k<0) break; pts.push([STOPS[k].x,STOPS[k].y]); } return pts; }
+function along(pts,d){
+  for(var i=0;i<pts.length-1;i++){
+    var dx=pts[i+1][0]-pts[i][0], dy=pts[i+1][1]-pts[i][1], L=Math.sqrt(dx*dx+dy*dy);
+    if(d<=L&&L>0) return [pts[i][0]+dx*d/L,pts[i][1]+dy*d/L];
+    d-=L;
+  }
+  return pts[pts.length-1];
+}
+function place(x,y,trail){
+  $("a-avatar").setAttribute("transform","translate("+x.toFixed(1)+","+(y-8).toFixed(1)+")");
+  var path=[[x,y]].concat(trail);
+  [].forEach.call($("a-friends").children,function(g,k){
+    var p=along(path,42*(k+1));
+    g.setAttribute("transform","translate("+p[0].toFixed(1)+","+(p[1]-4).toFixed(1)+")");
+  });
+}
+
 /* ---------- moving and playing ---------- */
 var busy=false;
 function walk(to,done){
-  var a=STOPS[P.at], b=STOPS[to], av=$("a-avatar"), t0=Date.now(), dur=a===b?1:700;
+  var a=STOPS[P.at], b=STOPS[to], t0=Date.now(), dur=a===b?1:900, trail=backPath(P.at);
   (function step(){
-    var t=Math.min(1,(Date.now()-t0)/dur), hop=Math.sin(t*Math.PI*3)*8;
-    av.setAttribute("transform","translate("+(a.x+(b.x-a.x)*t)+","+(a.y+(b.y-a.y)*t-40-Math.abs(hop))+")");
+    var t=Math.min(1,(Date.now()-t0)/dur), hop=Math.abs(Math.sin(t*Math.PI*3))*10;
+    place(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t-hop,trail);
     if(t<1) requestAnimationFrame(step); else { P.at=to; save(); done(); }
   })();
 }
@@ -248,7 +302,7 @@ function newLetters(){                  /* letters mastered since last time, eac
 }
 function tapStop(i){
   LB.getAC();
-  if(busy) return;
+  if(busy||talking) return;          /* the map waits while Hoot is talking */
   var s=STOPS[i];
   if(P.done[i]) return;
   if(nextStops().indexOf(i)<0){ hoot(["tap"]); return; }
@@ -281,9 +335,16 @@ function finale(){
   $("a-finale").hidden=false;
   hoot(["finale","again"]);
 }
-$("a-againBtn").addEventListener("click",function(){
+function popThen(btn,after){            /* the balloon pops, then the adventure carries on */
+  btn.classList.add("popped"); LB.pop();
+  setTimeout(function(){ btn.classList.remove("popped"); after(); },380);
+}
+function restartLand(){
   var keep={char:P.char,told:P.told}; P=fresh(); P.char=keep.char; P.told=keep.told; save();
-  $("a-finale").hidden=true; drawStops(); hoot(["welcome","tap"]);
+}
+$("a-againBtn").addEventListener("click",function(){
+  var btn=this; LB.getAC();
+  popThen(btn,function(){ restartLand(); $("a-finale").hidden=true; drawStops(); hoot(["welcome","tap"]); });
 });
 
 /* ---------- starting ---------- */
@@ -295,15 +356,21 @@ CHARS.forEach(function(c){
   });
   $("a-pick").appendChild(b);
 });
-$("a-beginBtn").addEventListener("click",function(){   /* the first tap also switches on the sound */
-  LB.getAC(); $("a-begin").hidden=true;
-  if(!P.char){ $("a-pickBox").hidden=false; hoot(["hello","choose"]); }
-  else hoot(["hello","tap"]);
+$("a-beginBtn").addEventListener("click",function(){   /* popping the balloon also switches on the sound */
+  var btn=this; LB.getAC();
+  popThen(btn,function(){
+    $("a-begin").hidden=true;
+    if(!P.char){ $("a-pickBox").hidden=false; hoot(["hello","choose"]); }
+    else hoot(["hello","welcomeback"]);
+  });
 });
-var resetArmed=false;
-$("a-reset").addEventListener("click",function(){
-  if(!resetArmed){ resetArmed=true; this.textContent="Tap again to start the map over"; return; }
-  try{ localStorage.removeItem(KEY); }catch(e){} location.reload();
+var resetArmed=false, resetTimer=null;
+$("a-reset").addEventListener("click",function(){       /* two taps, so a stray tap does not erase the map */
+  var btn=this; LB.getAC();
+  if(!resetArmed){ resetArmed=true; btn.textContent="Tap again to restart"; clearTimeout(resetTimer);
+    resetTimer=setTimeout(function(){ resetArmed=false; btn.textContent="↺ Restart"; },4000); return; }
+  resetArmed=false; btn.textContent="↺ Restart"; busy=false;
+  restartLand(); $("a-finale").hidden=true; drawStops(); hoot(["restart","tap"]);
 });
 drawLand();
 })();

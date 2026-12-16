@@ -93,12 +93,28 @@ h1 span:nth-child(1){color:var(--berry)}
   font:700 68px/1 var(--ui);box-shadow:0 5px 0 rgba(29,47,94,.2)}
 .count.tick{animation:tick .35s}
 @keyframes tick{50%{transform:scale(1.3)}}
-#promptText{text-align:center;font-size:20px;color:var(--ink-soft);min-height:26px;margin-bottom:0}
+#promptText{display:none}
+/* Hoot asks each question in a bubble; each word lights up as he says it */
+.talkrow{display:flex;align-items:center;justify-content:center;flex:none;min-height:110px}
+.talkrow>*+*{margin-left:14px}
+.mowl{font-size:76px;line-height:1;flex:none}
+.mowl.talk{animation:obob .5s ease-in-out infinite}
+@keyframes obob{50%{transform:translateY(-5px) rotate(-4deg)}}
+.mbubble{position:relative;flex:0 1 auto;max-width:460px;min-width:0;background:var(--cloud);border-radius:30px;padding:12px 20px;margin-left:22px;
+  font:700 26px/1.3 var(--letters);box-shadow:0 4px 0 rgba(29,47,94,.15);min-height:60px}
+.mbubble:empty{visibility:hidden}
+.mbubble:before,.mbubble:after{content:"";position:absolute;background:var(--cloud);border-radius:50%}
+.mbubble:before{width:18px;height:18px;left:-16px;top:50%}
+.mbubble:after{width:10px;height:10px;left:-30px;top:62%}
+.mbubble .w{color:#b4bfd6}.mbubble .w.said{color:var(--ink)}.mbubble .w.now{color:var(--berry)}
+.talkrow .hint,.talkrow .count{width:96px;height:96px;min-width:96px;flex:none}
+.talkrow .hint{font-size:60px;padding:0 10px;width:auto}
+.talkrow .count{font-size:58px}
 .wordshow{display:flex;align-items:center;justify-content:center;margin-top:6px;font:700 54px/1 var(--letters);flex:none}
 .wordshow .pic{font-size:54px;margin-right:16px}
 .wordshow b{color:var(--berry);font-size:84px;text-decoration:underline;margin-right:2px;animation:tick .5s}
-.slots{display:flex;flex-wrap:wrap;justify-content:center;margin-top:8px;flex:none}
-.slots i{width:34px;height:40px;margin:0 5px;border-radius:50%;border:3px dashed var(--ink-soft);opacity:0;animation:slotin .3s forwards}
+.slots{display:flex;flex-wrap:wrap;justify-content:center;flex:1;margin:0 8px}
+.slots i{width:30px;height:36px;margin:2px 4px;border-radius:50%;border:3px dashed var(--ink-soft);opacity:0;animation:slotin .3s forwards}
 .slots i.full{border:3px solid var(--berry);background:var(--berry);animation:slotin .3s forwards,tick .4s}
 @keyframes slotin{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
 .field{flex:1;display:flex;align-items:center;justify-content:center;padding-bottom:70px;min-height:0}
@@ -216,17 +232,18 @@ td:first-child{font:700 22px/1 var(--letters)}
 
 <main class="screen" id="play">
   <div class="bar">
-    <button class="round-btn home-btn" aria-label="Go back to the start"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></button>
+    <button class="round-btn home-btn" aria-label="Go back"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></button>
+    <div class="slots" id="slots" hidden></div>
     <div class="stars" id="stars" aria-label="Stars toward the next sticker"></div>
   </div>
-  <div class="ask">
-    <button class="listen" id="again" aria-label="Hear the question again"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7"/><path d="M19 6a8.5 8.5 0 010 12"/></svg></button>
+  <div class="talkrow">
+    <button class="mowl" id="again" aria-label="Hear Hoot again">🦉</button>
+    <div class="mbubble" id="mbubble"></div>
     <div class="hint" id="hint" hidden></div>
     <div class="count" id="count" hidden></div>
   </div>
   <p id="promptText"></p>
   <div class="wordshow" id="wordShow" hidden></div>
-  <div class="slots" id="slots" hidden></div>
   <div class="field" id="field"></div>
 </main>
 
@@ -441,22 +458,47 @@ function say(list,done){
   stopSound();
   function next(){
     if(my!==sayToken) return;
-    if(i>=list.length){ if(done) done(); return; }
+    if(i>=list.length){ owlTalk(false); if(done) done(); return; }
     var text=list[i++], called=false;
     function after(){ if(called) return; called=true; if(my===sayToken) setTimeout(next,i>=list.length?150:CLIP_PAUSE); }
-    loadClip(clipKey(text),function(buf){
+    var key=clipKey(text);
+    loadClip(key,function(buf){
       if(my!==sayToken) return;
-      if(!buf){ deviceOne(text,after); return; }
+      if(!buf){ showWords(text,key,null,my); deviceOne(text,after); return; }
       try{
         var src=ac.createBufferSource(); src.buffer=buf; src.connect(ac.destination);
         src.onended=after; curSrc=src; src.start(0);
+        showWords(text,key,buf,my);
         setTimeout(after,buf.duration*1000+400);
       }catch(e){ deviceOne(text,after); }
     });
   }
-  getAC(); next();
+  getAC(); owlTalk(true); next();
+}
+/* word timings for every recording, so the bubble can light up each word as Hoot says it */
+var TIM={};
+try{ var tx=new XMLHttpRequest(); tx.open("GET","audio/timings.json",true);
+  tx.onload=function(){ try{ TIM=JSON.parse(tx.responseText)||{}; }catch(e){} }; tx.send(); }catch(e){}
+function owlTalk(on){ var o=$("again"); if(o) o.classList.toggle("talk",!!on); }
+function showWords(text,key,buf,my){
+  var bx=$("mbubble"); if(!bx) return;
+  bx.textContent="";
+  var words=String(text).split(" "), n=words.length, tm=TIM[key];
+  var spans=words.map(function(w,j){ var s=document.createElement("span"); s.className="w"; s.textContent=w; bx.appendChild(s); if(j<n-1) bx.appendChild(document.createTextNode(" ")); return s; });
+  var dur=buf?buf.duration:(tm?tm[tm.length-1]:n*0.45);
+  var start=buf?ac.currentTime:0, d0=Date.now();
+  (function tick(){
+    if(my!==sayToken) return;
+    var t=buf?ac.currentTime-start:(Date.now()-d0)/1000;
+    for(var j=0;j<n;j++){
+      var a=tm&&tm.length===n+1?tm[j]:j*dur/n, b=j+1<n?(tm&&tm.length===n+1?tm[j+1]:(j+1)*dur/n):dur;
+      spans[j].className="w"+(t>=b?" said":t>=a?" now":"");
+    }
+    if(t<dur) requestAnimationFrame(tick);
+  })();
 }
 function stopSound(){
+  owlTalk(false);
   if(curSrc){ try{ curSrc.onended=null; curSrc.stop(0); }catch(e){} curSrc=null; }
   if(synth){ try{ synth.cancel(); }catch(e){} }
 }
@@ -1137,7 +1179,7 @@ function endStop(){
 }
 function knownCaps(){ return ORDER.filter(function(l){ var p=peek(l,"U"); return p.n>0&&p.s>=3; }); }
 window.LB={
-  getAC:getAC, hush:hush, knownCaps:knownCaps, name:function(){ return nameOk?cleanName(S.name):""; },
+  getAC:getAC, hush:hush, pop:sfxPop, knownCaps:knownCaps, name:function(){ return nameOk?cleanName(S.name):""; },
   player:function(){ return players.cur; },
   startStop:function(kind,onDone){
     stopRun={kind:kind,got:0,need:kind==="big"?5:3,phase:(kind==="three"||kind==="big")?"ask":"hunt",onDone:onDone};
