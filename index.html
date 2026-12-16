@@ -249,7 +249,7 @@ td:first-child{font:700 22px/1 var(--letters)}
     <h3>How it works</h3>
     <p>All 26 letters are in the game. For every letter, the game tracks six skills on their own: finding the capital, finding the small letter, matching a capital to its small partner, picking the picture that starts with the letter, hearing a word and finding its first letter, and finding the letter inside a short word.</p>
     <p>The first time a letter comes up, the game simply asks for it. If she knows it, the letter jumps straight to five balloons, and new letters arrive quickly, on most questions while nothing is shaky. After two right answers on a capital, its small letter is brought in. If she misses, that exact question comes back two or three questions later with a clue, and keeps returning until she has it.</p>
-    <p>Skills she is strong at are asked much less often. Skills she finds hard are asked more, and the questions about the first letter of a word are asked more often once she knows the letter itself. After each of those, the word appears with its first letter enlarged and underlined, whether she was right or wrong. A run of right answers also raises the number of balloons. After two misses in a row she gets an easy one.</p>
+    <p>Skills she is strong at are asked much less often. Skills she finds hard are asked more, and the questions about the first letter of a word are asked more often once she knows the letter itself. After each of those, the word appears with its first letter enlarged and underlined, whether she was right or wrong. Each kind of question keeps its own number of balloons, from three to five: one more after a right answer and one fewer after a miss, so a miss on a picture question does not shrink the letter questions. After two misses in a row she gets an easy one.</p>
     <p>Five stars open a sticker round. Kinds take turns: balloons that drift around, balloons that float up to be caught, and balloons to feed to the animal she is about to win. The voice says how many she needs, a row of empty spots fills as she collects them, and the voice counts each one aloud. Later sticker rounds have more balloons, and once she is doing well with pictures, some rounds ask for pictures that start with a letter.</p>
     <p>The game does not say letter sounds on their own, because a computer voice gets many of them wrong. Sounds are taught through several simple words per letter. Please say the sound yourself as she plays, short and crisp: "sss", not "suh".</p>
   </section>
@@ -331,7 +331,9 @@ var ORDER="satpinmdgockeurhbfljvwxyzq".split("");   /* the order new letters are
 var LOOK_L={b:"dpq",d:"bpq",p:"bdq",q:"pbd",m:"nw",n:"mhu",u:"nv",v:"wuy",w:"vm",i:"lj",l:"it",t:"lf",f:"t",c:"oe",o:"ca",e:"c",a:"o",h:"n",g:"qy",y:"vg",j:"i",s:"z",z:"s",k:"x",x:"k",r:"n"};
 var LOOK_U={b:"prd",c:"go",d:"ob",e:"f",f:"ep",g:"c",i:"lt",m:"wn",n:"mz",o:"qdc",p:"br",q:"o",r:"pb",u:"v",v:"uwy",w:"mv",z:"ns",s:"z",k:"x",x:"k",l:"i",t:"i",j:"i",h:"n",a:"v",y:"v"};
 var COLORS=["#e5484d","#2f7de1","#23995a","#8a4fd3","#e36f0f","#d6409f"];
-var STICKERS=["🦊","🐼","🦄","🐸","🐙","🦋","🐝","🦖","🐳","🐵","🐢","🦁","🐧","🦉","🐨","🐞","🦒","🐬","🐠","🐰"];
+var STICKERS=["🦊","🐼","🦄","🐸","🐙","🦋","🐝","🦖","🐳","🐵","🐢","🦁","🐧","🦉","🐨","🐞","🦒","🐬","🐠","🐰",
+  "🐶","🐱","🐯","🐷","🐮","🐔","🐥","🦆","🦅","🐴","🐘","🦏","🐪","🦔","🦀","🦐","🦑","🐊","🐍","🦎","🐌","🦈","🐡","🦓","🦌","🐑","🐇","🦃","🐩",
+  "🌈","⭐","🌻","🌸","🍓","🍉","🍦","🍩","🎂","🍭","🚀","🚂","🚗","⚽","🏀","🎸","🎨","👑","💎","🎈","🎁","🌙","❄️","🍎","🍌"];
 var KEY="letter-balloons-v1";
 var SKILLS=["U","L","M","P","W","F"];
 /* short words that hold each letter exactly once, for finding a letter inside a word */
@@ -350,17 +352,23 @@ try{
   if(pr&&pr.list&&pr.list.length){ players=pr; }
 }catch(e){}
 function dataKey(id){ return id==="p1"?KEY:KEY+"-"+id; }
-function blank(){ return {stars:0,caseMode:"auto",it:{},mix:{},name:""}; }
+function blank(){ return {stars:0,caseMode:"auto",it:{},mix:{},name:"",won:[],cnt:{}}; }
 var S=blank();
 function loadPlayer(id){
   S=blank();
+  var raw=null;
   try{
-    var raw=JSON.parse(localStorage.getItem(dataKey(id))||"null");
+    raw=JSON.parse(localStorage.getItem(dataKey(id))||"null");
     if(raw&&typeof raw==="object"){ for(var k in raw){ S[k]=raw[k]; } }
   }catch(e){}
   if(!S.it||typeof S.it!=="object") S.it={};
   if(!S.mix||typeof S.mix!=="object") S.mix={};
   if(typeof S.stars!=="number") S.stars=0;
+  if(!raw||!Array.isArray(raw.won)){      /* stickers won before the game kept a list */
+    var had=Math.floor(S.stars/5); if(S.stars>0&&S.stars%5===0&&S.huntDone!==S.stars) had--;
+    S.won=STICKERS.slice(0,Math.max(0,had));
+  }
+  if(!S.cnt||typeof S.cnt!=="object") S.cnt={};
   if(["auto","upper","lower"].indexOf(S.caseMode)<0) S.caseMode="auto";
   for(var key in S.it){ if(S.it[key].due) S.it[key].due=1; }   /* anything she missed last time comes back first */
 }
@@ -455,7 +463,8 @@ function stopSound(){
 function hush(){ sayToken++; stopSound(); }
 
 /* ---------- her name: used only if a recording of it exists in the audio folder ---------- */
-var nameOk=false, greetNext=false, praiseNo=0;
+var nameOk=false, greetNext=false, praiseNo=0, lastPraise="";
+var PRAISE=["Yes!","Great job!","You got it!","Good work!","Nice!","Nice work!","Well done!","Awesome!","Super!","That is right!","Way to go!","Excellent!"];
 function cleanName(t){ return String(t||"").replace(/[^A-Za-z '\-]/g,"").replace(/\s+/g," ").trim().slice(0,20); }
 function checkName(cb){
   nameOk=false;
@@ -472,7 +481,8 @@ function checkName(cb){
 function praiseLine(){
   praiseNo++;
   if(nameOk&&praiseNo%3===0) return pick(["Good work, ","Way to go, "])+cleanName(S.name)+"!";
-  return pick(["Yes!","Great job!","You got it!","Hooray!"]);
+  var p; do{ p=pick(PRAISE); }while(p===lastPraise);     /* never the same one twice in a row */
+  lastPraise=p; return p;
 }
 
 /* ---------- screens ---------- */
@@ -481,15 +491,18 @@ function show(id){
   ["home","play","learn","grown"].forEach(function(s){ $(s).classList.toggle("on",s===id); });
   if(id==="home") drawShelf();
 }
-function stickers(){     /* the newest sticker only counts once its sticker round is finished */
-  var n=Math.floor(S.stars/5);
-  if(S.stars>0&&S.stars%5===0&&S.huntDone!==S.stars) n--;
-  return n;
+function stickers(){ return S.won.length; }
+function nextSticker(){       /* chosen at random from the ones she does not have yet */
+  if(!S.next){
+    var left=STICKERS.filter(function(x){ return S.won.indexOf(x)<0; });
+    S.next=pick(left.length?left:STICKERS); save();
+  }
+  return S.next;
 }
 function drawShelf(){
   var n=stickers(), el=$("shelf"); el.textContent="";
   if(!n){ var s=document.createElement("small"); s.textContent="Stickers you win will go here"; el.appendChild(s); return; }
-  for(var i=0;i<n;i++){ var sp=document.createElement("span"); sp.textContent=STICKERS[i%STICKERS.length]; el.appendChild(sp); }
+  for(var i=0;i<n;i++){ var sp=document.createElement("span"); sp.textContent=S.won[i]; el.appendChild(sp); }
 }
 function confetti(el){
   var r=el.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
@@ -511,13 +524,13 @@ function openBook(isNew){
   var total=Math.max(10,Math.ceil((n+1)/5)*5);
   for(var i=0;i<total;i++){
     var d=document.createElement("div"); d.className="slot";
-    if(i<n&&!(isNew&&i===n-1)){ d.className="slot got"; d.textContent=STICKERS[i%STICKERS.length]; }
+    if(i<n&&!(isNew&&i===n-1)){ d.className="slot got"; d.textContent=S.won[i]; }
     grid.appendChild(d);
   }
   $("bookBtn").textContent=$("play").classList.contains("on")?"Keep playing":"Close";
   $("book").classList.add("on");
   if(!isNew) return;
-  var slot=grid.children[n-1], em=STICKERS[(n-1)%STICKERS.length];
+  var slot=grid.children[n-1], em=S.won[n-1];
   try{ slot.scrollIntoView(false); }catch(e){}
   function land(){
     slot.textContent=em; slot.className="slot got new";
@@ -643,8 +656,10 @@ function newRound(){
   var q=pickItem(), t=q.l, k=q.k, it=item(t,k);
   lastLetter=t;
   var probe=it.n===0, s=q.easy?Math.min(it.s,1):it.s;
-  var count=s<=1?3:s===2?4:5;
-  if(!q.easy&&!(it.n>0&&it.s===0)){ if(streak>=4) count=5; else if(streak>=2) count=Math.max(count,4); }   /* a run of right answers adds balloons */
+  /* each kind of question keeps its own number of balloons, 3 to 5: one more after a right answer,
+     one fewer after a miss, so a miss on pictures does not shrink the letter questions */
+  var count=Math.max(3,Math.min(5,S.cnt[k]||3));
+  if(it.n>0&&it.s===0) count=3;          /* only a letter that comes back with a clue drops to three */
   var rev = k==="M"&&it.s>=2&&Math.random()<.5;        /* matching the other way round: small shown, find the capital */
   var lower = k==="L" || (k==="M"&&!rev) || (k==="F"&&S.caseMode!=="upper")
            || (k==="W"&&(S.caseMode==="lower"||(S.caseMode==="auto"&&peek(t,"L").s>=2&&Math.random()<.5)));
@@ -663,7 +678,7 @@ function newRound(){
   save();
   drawRound(); ask();
   var N=t.toUpperCase();
-  warm(["Yes!","Great job!","You got it!","Hooray!","Try again.","That is "+N+".",N+" is for "+word[0]+".",word[0]+" starts with "+N+"."]);
+  warm(PRAISE.concat(["Try again.","That is "+N+".",N+" is for "+word[0]+".",word[0]+" starts with "+N+"."]));
   round.choices.forEach(function(c){ warm([k==="P"?words[c][0]+" starts with "+c.toUpperCase()+".":"That is "+c.toUpperCase()+"."]); });
 }
 function promptParts(){
@@ -734,6 +749,7 @@ function choose(c,btn){
     btn.classList.add("pop"); confetti(btn); sfxPop();
     if(!round.missed){
       missRun=0; streak++;
+      S.cnt[k]=Math.min(5,(S.cnt[k]||3)+1);
       it.s = round.probe ? 3 : Math.min(4,it.s+(streak>=3?2:1));    /* knowing it the first time skips the easy steps */
     }
     it.n++;
@@ -748,6 +764,7 @@ function choose(c,btn){
   }else{
     if(!round.missed){
       missRun++; streak=0;
+      S.cnt[k]=Math.max(3,(S.cnt[k]||3)-1);
       it.s = round.probe ? 0 : Math.max(0,it.s-1);
       it.due=roundNo+2+Math.floor(Math.random()*2);
     }
@@ -862,7 +879,7 @@ function startHunt(){
   var n=cells.length, areaH=Hd;
   if(mode==="feed"){
     areaH=Math.max(160,Hd-150);
-    var pet=document.createElement("div"); pet.className="animal"; pet.textContent=STICKERS[level%STICKERS.length]; f.appendChild(pet);
+    var pet=document.createElement("div"); pet.className="animal"; pet.textContent=nextSticker(); f.appendChild(pet);
     me.fx=function(o){                      /* the balloon flies down to the animal, who gobbles it */
       var px=Wd/2-fw/2, py=Hd-120;
       o.el.className="floater fed";
@@ -936,7 +953,7 @@ function huntTap(c,btn,o){
   var line = pics ? [o.word[0]+" starts with "+c.toUpperCase()+"."] : [NUMW[got]+"!"];     /* counts aloud as she collects */
   if(round.left<=0){
     round.done=true;
-    S.huntDone=S.stars; save();
+    S.huntDone=S.stars; S.won.push(nextSticker()); delete S.next; save();
     var wait=round.mode==="feed"?600:0;
     setTimeout(function(){
       say(line.concat([nameOk?"You did it, "+cleanName(S.name)+"!":pick(["Yes!","You got it!"])]),function(){ openBook(true); });
@@ -1069,12 +1086,12 @@ $("removePlayer").addEventListener("click",function(){
 });
 $("reset").addEventListener("click",function(){
   if(!resetArmed){ resetArmed=true; this.textContent="Tap again to erase everything"; return; }
-  S.it={}; S.mix={}; S.stars=0; delete S.huntDone; save();
+  S.it={}; S.mix={}; S.cnt={}; S.stars=0; S.won=[]; delete S.next; delete S.huntDone; save();
   resetArmed=false; this.textContent="Everything erased"; drawGrown();
 });
 $("resetLetters").addEventListener("click",function(){
   if(!lettersArmed){ lettersArmed=true; this.textContent="Tap again to reset letter progress"; return; }
-  S.it={}; S.mix={}; save();
+  S.it={}; S.mix={}; S.cnt={}; save();
   lettersArmed=false; this.textContent="Letter progress reset"; drawGrown();
 });
 
