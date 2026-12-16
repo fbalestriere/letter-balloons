@@ -652,7 +652,7 @@ function show1(l,lower){ return lower?l:l.toUpperCase(); }
 
 function newRound(){
   roundNo++;
-  if(S.stars>0&&S.stars%5===0&&S.huntDone!==S.stars){ startHunt(); return; }
+  if(!stopRun&&S.stars>0&&S.stars%5===0&&S.huntDone!==S.stars){ startHunt(); return; }
   var q=pickItem(), t=q.l, k=q.k, it=item(t,k);
   lastLetter=t;
   var probe=it.n===0, s=q.easy?Math.min(it.s,1):it.s;
@@ -708,7 +708,7 @@ function showWord(l,w){
 }
 function setHint(text){ var h=$("hint"); h.textContent=text; h.hidden=false; }
 function drawStars(){
-  var el=$("stars"), n=S.stars%5; el.textContent="";
+  var el=$("stars"), n=S.stars%5; el.textContent=""; el.hidden=!!stopRun;
   if(round&&round.hunt) n=5;
   for(var i=0;i<5;i++){ var s=document.createElement("span"); s.textContent="⭐"; if(i<n) s.className="got"; el.appendChild(s); }
 }
@@ -733,6 +733,7 @@ function drawRound(){
   var f=$("field"); f.textContent=""; f.removeAttribute("style");
   f.className="field"+(round.choices.length===4?" four":round.choices.length>=5?" five":"");
   var cols=shuffle(COLORS.slice());
+  stopDots();
   round.choices.forEach(function(c,i){
     var isPic=k==="P";
     var b=addBalloon(f,c,isPic?round.words[c][1]:show1(c,round.lower),isPic,cols[i%cols.length]);
@@ -753,14 +754,15 @@ function choose(c,btn){
       it.s = round.probe ? 3 : Math.min(4,it.s+(streak>=3?2:1));    /* knowing it the first time skips the easy steps */
     }
     it.n++;
-    S.stars++; save(); drawStars();
+    if(!stopRun) S.stars++;
+    save(); drawStars();
     if(k==="U"||k==="L") setHint(show1(t,round.lower));
     if(k==="M") setHint(t.toUpperCase()+" "+t);
     if(k!=="M"&&k!=="F"&&t!=="x") showWord(t,round.word);
     var praise=praiseLine();
     var lines = (k==="P"||k==="W") ? [praise,word+" starts with "+N+"."]
               : (t==="x"||k==="M"||k==="F") ? [praise,"That is "+N+"."] : [praise,"That is "+N+".",N+" is for "+word+"."];
-    say(lines,function(){ setTimeout(newRound,(k==="P"||k==="W")?900:250); });
+    say(lines,function(){ setTimeout(afterRight,(k==="P"||k==="W")?900:250); });
   }else{
     if(!round.missed){
       missRun++; streak=0;
@@ -788,11 +790,12 @@ $("again").addEventListener("click",function(){ if(round&&!round.done) ask(); })
    balloons to the animal she is about to win), and later pics (pictures that start with a letter).
    Each one more sticker she owns makes the next round a little bigger. */
 var NUMW=["zero","one","two","three","four","five","six","seven","eight","nine","ten"];
-function startHunt(){
+function startHunt(force){
   var pk=primary(), level=stickers();
   var goodPics=ALL.filter(function(l){ return W[l].length>=3&&peek(l,"P").n>0&&peek(l,"P").s>=3; });
   var mode=["drift","rise","feed"][level%3];
   if(level>=3&&level%4===3&&goodPics.length>=3) mode="pics";
+  if(force) mode=force;
   if(mode==="rise"&&(calm||!window.requestAnimationFrame)) mode="drift";
   var known=ALL.filter(function(l){ var p=peek(l,pk); return p.n>0&&p.s>=1; });
   var t = mode==="pics" ? pick(goodPics) : known.length?pick(known):(lastLetter||"s");
@@ -807,11 +810,12 @@ function startHunt(){
   var find = mode==="pics" ? "Find the pictures that start with "+N+"." : "Find the "+N+" balloons.";
   var me=round={hunt:true,mode:mode,t:t,k:pk,need:need,left:need,done:false,word:W[t][0],find:find};
   var intro={drift:"Sticker time!",rise:"Up, up and away!",feed:"Feeding time!",pics:"Picture time!"}[mode];
+  if(stopRun) intro="";                 /* on the map, Hoot has already introduced the stop */
   drawStars();
   var ws=$("wordShow"); ws.textContent=""; ws.hidden=mode!=="pics"; ws.style.minHeight=mode==="pics"?"84px":"";   /* room kept for the word */
   setHint(both&&mode!=="pics"?N+" "+t:show1(t,pk==="L"));
   var cnt=$("count"); cnt.textContent=String(need); cnt.hidden=false;
-  $("promptText").textContent=intro+" You need "+NUMW[need]+". "+find;
+  $("promptText").textContent=(intro?intro+" ":"")+"You need "+NUMW[need]+". "+find;
   var sl=$("slots"); sl.textContent=""; sl.hidden=false;       /* one empty spot for each balloon she must collect */
   for(var q=0;q<need;q++){ var dot=document.createElement("i"); dot.style.animationDelay=(0.9+q*0.22)+"s"; sl.appendChild(dot); }
   var f=$("field"); f.textContent=""; f.removeAttribute("style"); f.className="field hunt";
@@ -828,7 +832,7 @@ function startHunt(){
     return o;
   }
   function running(){ return round===me&&$("play").classList.contains("on"); }
-  say([intro,"You need "+NUMW[need]+".",find]);
+  say((intro?[intro]:[]).concat(["You need "+NUMW[need]+".",find]));
   warm(NUMW.slice(1,need+1).map(function(x){ return x+"!"; }));
 
   if(mode==="rise"){
@@ -953,8 +957,12 @@ function huntTap(c,btn,o){
   var line = pics ? [o.word[0]+" starts with "+c.toUpperCase()+"."] : [NUMW[got]+"!"];     /* counts aloud as she collects */
   if(round.left<=0){
     round.done=true;
-    S.huntDone=S.stars; S.won.push(nextSticker()); delete S.next; save();
     var wait=round.mode==="feed"?600:0;
+    if(stopRun){                  /* a map stop: back to the map, no sticker */
+      setTimeout(function(){ say(line.concat([praiseLine()]),endStop); },wait);
+      return;
+    }
+    S.huntDone=S.stars; S.won.push(nextSticker()); delete S.next; save();
     setTimeout(function(){
       say(line.concat([nameOk?"You did it, "+cleanName(S.name)+"!":pick(["Yes!","You got it!"])]),function(){ openBook(true); });
     },wait);
@@ -1099,7 +1107,44 @@ $("resetLetters").addEventListener("click",function(){
 $("goPlay").addEventListener("click",function(){ show("play"); greetNext=true; newRound(); });
 $("goLearn").addEventListener("click",function(){ show("learn"); meetIdx={}; drawTiles(); say(["Tap a letter."]); });
 $("goGrown").addEventListener("click",function(){ resetArmed=false; lettersArmed=false; removeArmed=false; $("removePlayer").textContent="Remove this player"; $("reset").textContent="Erase everything"; $("resetLetters").textContent="Reset letter progress, keep stickers"; show("grown"); drawGrown(); });
-[].forEach.call(document.querySelectorAll(".home-btn"),function(b){ b.addEventListener("click",function(){ round=null; show("home"); }); });
+[].forEach.call(document.querySelectorAll(".home-btn"),function(b){ b.addEventListener("click",function(){
+  if(stopRun){ var cb=stopRun.onDone; stopRun=null; round=null; show("none"); cb(false); return; }   /* leaving a map stop early */
+  round=null; show("home");
+}); });
+
+/* ---------- map stops: the adventure map runs mini-games through these ----------
+   three: get three right (a miss does not erase progress)    big: five right, then a balloon collector
+   drift, rise, feed: the balloon rounds, without a sticker at the end */
+var stopRun=null;
+function stopDots(){
+  if(!stopRun||stopRun.phase!=="ask") return;
+  var sl=$("slots"); sl.textContent=""; sl.hidden=false;
+  for(var i=0;i<stopRun.need;i++){ var d=document.createElement("i"); d.style.animationDelay="0s"; if(i<stopRun.got) d.className="full"; sl.appendChild(d); }
+}
+function afterRight(){
+  if(stopRun&&stopRun.phase==="ask"){
+    stopRun.got++;
+    if(stopRun.got>=stopRun.need){
+      if(stopRun.kind==="big"){ stopRun.phase="hunt"; startHunt("drift"); return; }
+      endStop(); return;
+    }
+  }
+  newRound();
+}
+function endStop(){
+  if(!stopRun) return;
+  var cb=stopRun.onDone; stopRun=null; round=null; hush(); show("none"); cb(true);
+}
+function knownCaps(){ return ORDER.filter(function(l){ var p=peek(l,"U"); return p.n>0&&p.s>=3; }); }
+window.LB={
+  getAC:getAC, hush:hush, knownCaps:knownCaps, name:function(){ return nameOk?cleanName(S.name):""; },
+  player:function(){ return players.cur; },
+  startStop:function(kind,onDone){
+    stopRun={kind:kind,got:0,need:kind==="big"?5:3,phase:(kind==="three"||kind==="big")?"ask":"hunt",onDone:onDone};
+    show("play");
+    if(stopRun.phase==="ask") newRound(); else startHunt(kind);
+  }
+};
 
 players.list.forEach(function(pl){ if(pl.id===players.cur&&!pl.name&&S.name) pl.name=S.name; });
 drawWho();
@@ -1107,5 +1152,6 @@ drawShelf();
 checkName();
 })();
 </script>
+<script src="map.js"></script>
 </body>
 </html>
